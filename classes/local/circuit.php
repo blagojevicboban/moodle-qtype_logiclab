@@ -57,7 +57,7 @@ class circuit {
     /** @var string[] Sequential elements. */
     public const SEQUENTIAL = ['D_FF', 'T_FF', 'JK_FF', 'SR_LATCH'];
     /** @var string[] Node types that are not counted as gates. */
-    public const NON_GATES = ['INPUT', 'OUTPUT', 'CONST_0', 'CONST_1', 'PROBE', 'TUNNEL', 'NOTE'];
+    public const NON_GATES = ['INPUT', 'CLOCK', 'OUTPUT', 'CONST_0', 'CONST_1', 'PROBE', 'TUNNEL', 'NOTE'];
     /** @var string[] Input pins that read 0 when unconnected. */
     public const OPTIONAL_PINS = ['SET', 'RESET'];
 
@@ -77,7 +77,7 @@ class circuit {
      */
     public static function pins_of(array $node): ?array {
         $type = $node['type'] ?? '';
-        if (in_array($type, ['INPUT', 'CONST_0', 'CONST_1'], true)) {
+        if (in_array($type, ['INPUT', 'CLOCK', 'CONST_0', 'CONST_1'], true)) {
             return ['inputs' => [], 'outputs' => ['out']];
         }
         if ($type === 'OUTPUT') {

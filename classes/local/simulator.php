@@ -106,7 +106,7 @@ class simulator {
         $this->vals[self::NET_ZERO] = 0;
         $this->last = array_fill(0, count($this->nodes), circuit::X);
         foreach ($this->nodes as $rec) {
-            if ($rec['type'] === 'INPUT') {
+            if ($rec['type'] === 'INPUT' || $rec['type'] === 'CLOCK') {
                 $this->vals[$rec['outs'][0]] = $rec['value'];
             } else if ($rec['type'] === 'CONST_0') {
                 $this->vals[$rec['outs'][0]] = 0;

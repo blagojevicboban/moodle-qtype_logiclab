@@ -1,6 +1,6 @@
 {
   "name": "ripple-counter",
-  "description": "2-bit ripple counter, second clock derived from QN of the first",
+  "description": "2-bit ripple counter driven by a CLOCK node, second clock derived from QN of the first",
   "circuit": {
     "schema": "logiclab-v1",
     "meta": {
@@ -9,7 +9,7 @@
     "nodes": [
       {
         "id": "clk",
-        "type": "INPUT",
+        "type": "CLOCK",
         "label": "CLK",
         "props": {
           "value": 0
