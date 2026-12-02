@@ -30,6 +30,6 @@ $plugin->requires  = 2024100700; // Moodle 4.5.
 $plugin->supported = [405, 503];
 $plugin->maturity  = MATURITY_ALPHA;
 $plugin->release   = '0.1.0';
-$plugin->dependencies = ['filter_logiclab' => 2026120301];
+$plugin->dependencies = ['filter_logiclab' => 2026120302];
 $plugin->source    = 'https://github.com/blagojevicboban/moodle-qtype_logiclab';
 $plugin->tracker   = 'https://github.com/blagojevicboban/moodle-qtype_logiclab/issues';
