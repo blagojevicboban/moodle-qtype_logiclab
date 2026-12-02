@@ -1,0 +1,27 @@
+{
+  "name": "invalid-ram-address",
+  "description": "A RAM without address bits",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "x"
+    },
+    "nodes": [
+      {
+        "id": "u",
+        "type": "RAM",
+        "props": {
+          "addrWidth": 0
+        }
+      }
+    ],
+    "wires": []
+  },
+  "run": {
+    "type": "validate"
+  },
+  "expected": {
+    "valid": false,
+    "error": "bad_width"
+  }
+}

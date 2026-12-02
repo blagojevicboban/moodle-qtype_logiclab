@@ -31,6 +31,8 @@ require_once(__DIR__ . '/../classes/local/circuit.php');
 require_once(__DIR__ . '/../classes/local/flatten_state.php');
 require_once(__DIR__ . '/../classes/local/flatten_scope.php');
 require_once(__DIR__ . '/../classes/local/flatten.php');
+require_once(__DIR__ . '/../classes/local/macro_builder.php');
+require_once(__DIR__ . '/../classes/local/macros.php');
 require_once(__DIR__ . '/../classes/local/expression.php');
 require_once(__DIR__ . '/../classes/local/simulator.php');
 require_once(__DIR__ . '/../classes/local/runner.php');

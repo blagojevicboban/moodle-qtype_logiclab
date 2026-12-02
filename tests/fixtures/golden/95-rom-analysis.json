@@ -1,0 +1,63 @@
+{
+  "name": "rom-analysis",
+  "description": "Two inverters, four decoder gates and three OR gates; bit 3 has one line and needs no gate",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "ROM 4x4"
+    },
+    "nodes": [
+      {
+        "id": "addr",
+        "type": "BUS_INPUT",
+        "label": "ADDR",
+        "props": {
+          "width": 2,
+          "value": 0
+        }
+      },
+      {
+        "id": "u",
+        "type": "ROM",
+        "props": {
+          "addrWidth": 2,
+          "dataWidth": 4,
+          "contents": [
+            3,
+            12,
+            7
+          ]
+        }
+      },
+      {
+        "id": "q",
+        "type": "BUS_OUTPUT",
+        "label": "Q",
+        "props": {
+          "width": 4
+        }
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "addr:out",
+        "to": "u:addr"
+      },
+      {
+        "id": "w2",
+        "from": "u:dout",
+        "to": "q:in"
+      }
+    ]
+  },
+  "run": {
+    "type": "analysis"
+  },
+  "expected": {
+    "valid": true,
+    "gates": 9,
+    "depth": 3,
+    "floating": []
+  }
+}

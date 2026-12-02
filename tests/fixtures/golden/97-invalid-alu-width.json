@@ -1,0 +1,27 @@
+{
+  "name": "invalid-alu-width",
+  "description": "An ALU of 9 bits",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "x"
+    },
+    "nodes": [
+      {
+        "id": "u",
+        "type": "ALU",
+        "props": {
+          "width": 9
+        }
+      }
+    ],
+    "wires": []
+  },
+  "run": {
+    "type": "validate"
+  },
+  "expected": {
+    "valid": false,
+    "error": "bad_width"
+  }
+}

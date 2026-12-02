@@ -1,0 +1,102 @@
+{
+  "name": "alu-analysis",
+  "description": "Gate count of the four-bit ALU (97 gates; longest path 18: op decode, ripple carry through four stages, result OR, zero flag)",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "ALU"
+    },
+    "nodes": [
+      {
+        "id": "a",
+        "type": "BUS_INPUT",
+        "label": "A",
+        "props": {
+          "width": 4,
+          "value": 0
+        }
+      },
+      {
+        "id": "b",
+        "type": "BUS_INPUT",
+        "label": "B",
+        "props": {
+          "width": 4,
+          "value": 0
+        }
+      },
+      {
+        "id": "op",
+        "type": "BUS_INPUT",
+        "label": "OP",
+        "props": {
+          "width": 3,
+          "value": 0
+        }
+      },
+      {
+        "id": "u",
+        "type": "ALU"
+      },
+      {
+        "id": "y",
+        "type": "BUS_OUTPUT",
+        "label": "Y",
+        "props": {
+          "width": 4
+        }
+      },
+      {
+        "id": "c",
+        "type": "OUTPUT",
+        "label": "C"
+      },
+      {
+        "id": "z",
+        "type": "OUTPUT",
+        "label": "Z"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "a:out",
+        "to": "u:a"
+      },
+      {
+        "id": "w2",
+        "from": "b:out",
+        "to": "u:b"
+      },
+      {
+        "id": "w3",
+        "from": "op:out",
+        "to": "u:op"
+      },
+      {
+        "id": "w4",
+        "from": "u:y",
+        "to": "y:in"
+      },
+      {
+        "id": "w5",
+        "from": "u:cout",
+        "to": "c:in"
+      },
+      {
+        "id": "w6",
+        "from": "u:z",
+        "to": "z:in"
+      }
+    ]
+  },
+  "run": {
+    "type": "analysis"
+  },
+  "expected": {
+    "valid": true,
+    "gates": 97,
+    "depth": 18,
+    "floating": []
+  }
+}

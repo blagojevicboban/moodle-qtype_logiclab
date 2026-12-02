@@ -85,7 +85,11 @@ class flatten_scope {
     public function child(string $id): ?flatten_scope {
         if (!array_key_exists($id, $this->children)) {
             $node = $this->byid[$id];
-            $def = $this->ctx->ics[$node['props']['ic'] ?? ''] ?? null;
+            if (in_array($node['type'], macros::TYPES, true)) {
+                $def = macros::def($node);
+            } else {
+                $def = $this->ctx->ics[$node['props']['ic'] ?? ''] ?? null;
+            }
             $scope = null;
             if ($def !== null && $this->depth < flatten::MAX_DEPTH) {
                 $inputs = [];
@@ -176,7 +180,7 @@ class flatten_scope {
             }
             return $out;
         }
-        if ($type === 'SUBCIRCUIT') {
+        if (in_array($type, flatten::INSTANCES, true)) {
             $scope = $this->child($node['id']);
             return $scope !== null && $scope->has_node($pin) ? $scope->read_in($pin, 'in') : [null];
         }
@@ -202,7 +206,7 @@ class flatten_scope {
                 $this->ctx->toobig = true;
                 return;
             }
-            if ($node['type'] === 'SUBCIRCUIT') {
+            if (in_array($node['type'], flatten::INSTANCES, true)) {
                 $scope = $this->child($node['id']);
                 if ($scope !== null) {
                     $scope->emit();

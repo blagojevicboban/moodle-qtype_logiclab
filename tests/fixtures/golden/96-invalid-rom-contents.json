@@ -1,0 +1,30 @@
+{
+  "name": "invalid-rom-contents",
+  "description": "A word wider than the data width",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "x"
+    },
+    "nodes": [
+      {
+        "id": "u",
+        "type": "ROM",
+        "props": {
+          "dataWidth": 4,
+          "contents": [
+            16
+          ]
+        }
+      }
+    ],
+    "wires": []
+  },
+  "run": {
+    "type": "validate"
+  },
+  "expected": {
+    "valid": false,
+    "error": "bad_contents"
+  }
+}

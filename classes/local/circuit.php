@@ -60,7 +60,7 @@ class circuit {
     public const SEQUENTIAL = ['D_FF', 'T_FF', 'JK_FF', 'SR_LATCH'];
     /** @var string[] Node types that are not counted as gates. */
     public const NON_GATES = ['INPUT', 'CLOCK', 'OUTPUT', 'SEVEN_SEG', 'CONST_0', 'CONST_1', 'PROBE', 'TUNNEL', 'NOTE', 'JUNCTION',
-        'BUS_INPUT', 'BUS_OUTPUT', 'SPLITTER', 'MERGER', 'SUBCIRCUIT'];
+        'BUS_INPUT', 'BUS_OUTPUT', 'SPLITTER', 'MERGER', 'SUBCIRCUIT', 'ALU', 'RAM', 'ROM'];
     /** @var string[] Input pins that read 0 when unconnected. */
     public const OPTIONAL_PINS = ['SET', 'RESET'];
 
@@ -96,6 +96,9 @@ class circuit {
             || ($type === 'MERGER' && $pin === 'out')
         ) {
             return self::bus_width($node);
+        }
+        if (in_array($type, macros::TYPES, true)) {
+            return (int) (macros::pins($node)['widths'][$pin] ?? 1);
         }
         if ($type === 'SUBCIRCUIT') {
             return (int) ($node['props']['pins']['widths'][$pin] ?? 1);
@@ -133,6 +136,10 @@ class circuit {
         }
         if ($type === 'TRISTATE') {
             return ['inputs' => ['in', 'en'], 'outputs' => ['out']];
+        }
+        if (in_array($type, macros::TYPES, true)) {
+            $pins = macros::pins($node);
+            return ['inputs' => $pins['inputs'], 'outputs' => $pins['outputs']];
         }
         if ($type === 'BUS_INPUT') {
             return ['inputs' => [], 'outputs' => ['out']];
@@ -299,6 +306,9 @@ class circuit {
             }
             $w = $node['props']['width'];
             return is_int($w) && $w >= 1 && $w <= 16 ? null : 'bad_width';
+        }
+        if (in_array($type, macros::TYPES, true)) {
+            return macros::error($node);
         }
         if ($type !== 'SUBCIRCUIT') {
             return null;

@@ -1,0 +1,39 @@
+{
+  "name": "invalid-block-width",
+  "description": "A bus of the wrong width on an ALU input",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "x"
+    },
+    "nodes": [
+      {
+        "id": "a",
+        "type": "BUS_INPUT",
+        "label": "A",
+        "props": {
+          "width": 3,
+          "value": 0
+        }
+      },
+      {
+        "id": "u",
+        "type": "ALU"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "a:out",
+        "to": "u:a"
+      }
+    ]
+  },
+  "run": {
+    "type": "validate"
+  },
+  "expected": {
+    "valid": false,
+    "error": "width"
+  }
+}

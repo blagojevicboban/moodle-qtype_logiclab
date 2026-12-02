@@ -33,7 +33,9 @@ namespace qtype_logiclab\local;
  */
 class flatten {
     /** @var string[] Node types that make a circuit hierarchical. */
-    public const HIERARCHY_TYPES = ['BUS_INPUT', 'BUS_OUTPUT', 'SPLITTER', 'MERGER', 'SUBCIRCUIT'];
+    public const HIERARCHY_TYPES = ['BUS_INPUT', 'BUS_OUTPUT', 'SPLITTER', 'MERGER', 'SUBCIRCUIT', 'ALU', 'RAM', 'ROM'];
+    /** @var string[] Node types that are replaced by a definition. */
+    public const INSTANCES = ['SUBCIRCUIT', 'ALU', 'RAM', 'ROM'];
     /** @var int Limit of nodes after flattening. */
     public const MAX_FLAT_NODES = 2000;
     /** @var int Deepest nesting of integrated circuits. */

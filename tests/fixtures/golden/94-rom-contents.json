@@ -1,0 +1,123 @@
+{
+  "name": "rom-contents",
+  "description": "A ROM returns the word at the address; missing words are 0",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "ROM 4x4"
+    },
+    "nodes": [
+      {
+        "id": "addr",
+        "type": "BUS_INPUT",
+        "label": "ADDR",
+        "props": {
+          "width": 2,
+          "value": 0
+        }
+      },
+      {
+        "id": "u",
+        "type": "ROM",
+        "props": {
+          "addrWidth": 2,
+          "dataWidth": 4,
+          "contents": [
+            3,
+            12,
+            7
+          ]
+        }
+      },
+      {
+        "id": "q",
+        "type": "BUS_OUTPUT",
+        "label": "Q",
+        "props": {
+          "width": 4
+        }
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "addr:out",
+        "to": "u:addr"
+      },
+      {
+        "id": "w2",
+        "from": "u:dout",
+        "to": "q:in"
+      }
+    ]
+  },
+  "run": {
+    "type": "truth_table",
+    "inputs": [
+      "addr[0]",
+      "addr[1]"
+    ],
+    "outputs": [
+      "q[0]",
+      "q[1]",
+      "q[2]",
+      "q[3]"
+    ]
+  },
+  "expected": {
+    "rows": [
+      {
+        "in": {
+          "addr[0]": 0,
+          "addr[1]": 0
+        },
+        "out": {
+          "q[0]": 1,
+          "q[1]": 1,
+          "q[2]": 0,
+          "q[3]": 0
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "addr[0]": 0,
+          "addr[1]": 1
+        },
+        "out": {
+          "q[0]": 1,
+          "q[1]": 1,
+          "q[2]": 1,
+          "q[3]": 0
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "addr[0]": 1,
+          "addr[1]": 0
+        },
+        "out": {
+          "q[0]": 0,
+          "q[1]": 0,
+          "q[2]": 1,
+          "q[3]": 1
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "addr[0]": 1,
+          "addr[1]": 1
+        },
+        "out": {
+          "q[0]": 0,
+          "q[1]": 0,
+          "q[2]": 0,
+          "q[3]": 0
+        },
+        "osc": false
+      }
+    ]
+  }
+}

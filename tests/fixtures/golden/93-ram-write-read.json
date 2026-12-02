@@ -1,0 +1,231 @@
+{
+  "name": "ram-write-read",
+  "description": "A word is written on the rising edge when we is 1, read at once, every bit starts at 0",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "RAM 4x4"
+    },
+    "nodes": [
+      {
+        "id": "addr",
+        "type": "BUS_INPUT",
+        "label": "ADDR",
+        "props": {
+          "width": 2,
+          "value": 0
+        }
+      },
+      {
+        "id": "din",
+        "type": "BUS_INPUT",
+        "label": "DIN",
+        "props": {
+          "width": 4,
+          "value": 0
+        }
+      },
+      {
+        "id": "we",
+        "type": "INPUT",
+        "label": "WE",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "clk",
+        "type": "CLOCK",
+        "label": "CLK",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "u",
+        "type": "RAM",
+        "props": {
+          "addrWidth": 2,
+          "dataWidth": 4
+        }
+      },
+      {
+        "id": "q",
+        "type": "BUS_OUTPUT",
+        "label": "Q",
+        "props": {
+          "width": 4
+        }
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "addr:out",
+        "to": "u:addr"
+      },
+      {
+        "id": "w2",
+        "from": "din:out",
+        "to": "u:din"
+      },
+      {
+        "id": "w3",
+        "from": "we:out",
+        "to": "u:we"
+      },
+      {
+        "id": "w4",
+        "from": "clk:out",
+        "to": "u:clk"
+      },
+      {
+        "id": "w5",
+        "from": "u:dout",
+        "to": "q:in"
+      }
+    ]
+  },
+  "run": {
+    "type": "sequence",
+    "clock": "clk",
+    "outputs": [
+      "q[0]",
+      "q[1]",
+      "q[2]",
+      "q[3]"
+    ],
+    "steps": [
+      {
+        "set": {
+          "addr[0]": 0,
+          "addr[1]": 1,
+          "din[0]": 1,
+          "din[1]": 1,
+          "din[2]": 0,
+          "din[3]": 1,
+          "we": 1
+        },
+        "clock": null
+      },
+      {
+        "set": {
+          "addr[0]": 0,
+          "addr[1]": 1,
+          "din[0]": 1,
+          "din[1]": 1,
+          "din[2]": 0,
+          "din[3]": 1,
+          "we": 1
+        },
+        "clock": "pulse"
+      },
+      {
+        "set": {
+          "addr[0]": 1,
+          "addr[1]": 0,
+          "din[0]": 1,
+          "din[1]": 0,
+          "din[2]": 1,
+          "din[3]": 0,
+          "we": 0
+        },
+        "clock": "pulse"
+      },
+      {
+        "set": {
+          "addr[0]": 1,
+          "addr[1]": 0,
+          "din[0]": 1,
+          "din[1]": 0,
+          "din[2]": 1,
+          "din[3]": 0,
+          "we": 1
+        },
+        "clock": "pulse"
+      },
+      {
+        "set": {
+          "addr[0]": 0,
+          "addr[1]": 1,
+          "din[0]": 0,
+          "din[1]": 0,
+          "din[2]": 0,
+          "din[3]": 0,
+          "we": 0
+        },
+        "clock": null
+      },
+      {
+        "set": {
+          "addr[0]": 1,
+          "addr[1]": 1,
+          "din[0]": 0,
+          "din[1]": 0,
+          "din[2]": 0,
+          "din[3]": 0,
+          "we": 0
+        },
+        "clock": null
+      }
+    ]
+  },
+  "expected": {
+    "steps": [
+      {
+        "out": {
+          "q[0]": 0,
+          "q[1]": 0,
+          "q[2]": 0,
+          "q[3]": 0
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "q[0]": 1,
+          "q[1]": 1,
+          "q[2]": 0,
+          "q[3]": 1
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "q[0]": 0,
+          "q[1]": 0,
+          "q[2]": 0,
+          "q[3]": 0
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "q[0]": 1,
+          "q[1]": 0,
+          "q[2]": 1,
+          "q[3]": 0
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "q[0]": 1,
+          "q[1]": 1,
+          "q[2]": 0,
+          "q[3]": 1
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "q[0]": 0,
+          "q[1]": 0,
+          "q[2]": 0,
+          "q[3]": 0
+        },
+        "osc": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,144 @@
+{
+  "name": "alu-six-bits",
+  "description": "The width of the ALU is a property: 6 bits, 37 + 29 = 66",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "ALU 6 bits"
+    },
+    "nodes": [
+      {
+        "id": "a",
+        "type": "BUS_INPUT",
+        "label": "A",
+        "props": {
+          "width": 6,
+          "value": 0
+        }
+      },
+      {
+        "id": "b",
+        "type": "BUS_INPUT",
+        "label": "B",
+        "props": {
+          "width": 6,
+          "value": 0
+        }
+      },
+      {
+        "id": "op",
+        "type": "BUS_INPUT",
+        "label": "OP",
+        "props": {
+          "width": 3,
+          "value": 0
+        }
+      },
+      {
+        "id": "u",
+        "type": "ALU",
+        "props": {
+          "width": 6
+        }
+      },
+      {
+        "id": "y",
+        "type": "BUS_OUTPUT",
+        "label": "Y",
+        "props": {
+          "width": 6
+        }
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "a:out",
+        "to": "u:a"
+      },
+      {
+        "id": "w2",
+        "from": "b:out",
+        "to": "u:b"
+      },
+      {
+        "id": "w3",
+        "from": "op:out",
+        "to": "u:op"
+      },
+      {
+        "id": "w4",
+        "from": "u:y",
+        "to": "y:in"
+      }
+    ]
+  },
+  "run": {
+    "type": "sequence",
+    "clock": null,
+    "outputs": [
+      "y[0]",
+      "y[1]",
+      "y[2]",
+      "y[3]",
+      "y[4]",
+      "y[5]"
+    ],
+    "steps": [
+      {
+        "set": {
+          "a[0]": 1,
+          "a[1]": 0,
+          "a[2]": 1,
+          "a[3]": 0,
+          "a[4]": 0,
+          "a[5]": 1,
+          "b[0]": 1,
+          "b[1]": 0,
+          "b[2]": 1,
+          "b[3]": 1,
+          "b[4]": 1,
+          "b[5]": 0,
+          "op[0]": 0,
+          "op[1]": 0,
+          "op[2]": 0
+        },
+        "clock": null
+      },
+      {
+        "set": {
+          "op[0]": 1,
+          "op[1]": 0,
+          "op[2]": 0
+        },
+        "clock": null
+      }
+    ]
+  },
+  "expected": {
+    "steps": [
+      {
+        "out": {
+          "y[0]": 0,
+          "y[1]": 1,
+          "y[2]": 0,
+          "y[3]": 0,
+          "y[4]": 0,
+          "y[5]": 0
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "y[0]": 0,
+          "y[1]": 0,
+          "y[2]": 0,
+          "y[3]": 1,
+          "y[4]": 0,
+          "y[5]": 0
+        },
+        "osc": false
+      }
+    ]
+  }
+}
