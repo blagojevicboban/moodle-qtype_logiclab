@@ -1,0 +1,60 @@
+{
+  "name": "bus-initial-value",
+  "description": "A bus input starts at its value (5 is 0101, bit 0 first)",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "Bus constant"
+    },
+    "nodes": [
+      {
+        "id": "bi",
+        "type": "BUS_INPUT",
+        "label": "BI",
+        "props": {
+          "width": 4,
+          "value": 5
+        }
+      },
+      {
+        "id": "bo",
+        "type": "BUS_OUTPUT",
+        "label": "BO",
+        "props": {
+          "width": 4
+        }
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "bi:out",
+        "to": "bo:in"
+      }
+    ]
+  },
+  "run": {
+    "type": "truth_table",
+    "inputs": [],
+    "outputs": [
+      "bo[0]",
+      "bo[1]",
+      "bo[2]",
+      "bo[3]"
+    ]
+  },
+  "expected": {
+    "rows": [
+      {
+        "in": {},
+        "out": {
+          "bo[0]": 1,
+          "bo[1]": 0,
+          "bo[2]": 1,
+          "bo[3]": 0
+        },
+        "osc": false
+      }
+    ]
+  }
+}

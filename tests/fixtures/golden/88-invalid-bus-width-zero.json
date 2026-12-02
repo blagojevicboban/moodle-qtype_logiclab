@@ -1,0 +1,27 @@
+{
+  "name": "invalid-bus-width-zero",
+  "description": "A splitter of width 0",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "x"
+    },
+    "nodes": [
+      {
+        "id": "sp",
+        "type": "SPLITTER",
+        "props": {
+          "width": 0
+        }
+      }
+    ],
+    "wires": []
+  },
+  "run": {
+    "type": "validate"
+  },
+  "expected": {
+    "valid": false,
+    "error": "bad_width"
+  }
+}

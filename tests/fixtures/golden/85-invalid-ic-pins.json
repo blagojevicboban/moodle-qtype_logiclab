@@ -1,0 +1,117 @@
+{
+  "name": "invalid-ic-pins",
+  "description": "Pins that differ from the definition",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "x"
+    },
+    "nodes": [
+      {
+        "id": "u",
+        "type": "SUBCIRCUIT",
+        "props": {
+          "ic": "HA",
+          "pins": {
+            "inputs": [
+              "a"
+            ],
+            "outputs": [
+              "s"
+            ],
+            "widths": {
+              "a": 1,
+              "s": 1
+            }
+          }
+        }
+      }
+    ],
+    "wires": [],
+    "ics": {
+      "HA": {
+        "schema": "logiclab-v1",
+        "meta": {
+          "title": "Half adder"
+        },
+        "nodes": [
+          {
+            "id": "a",
+            "type": "INPUT",
+            "label": "A",
+            "props": {
+              "value": 0
+            }
+          },
+          {
+            "id": "b",
+            "type": "INPUT",
+            "label": "B",
+            "props": {
+              "value": 0
+            }
+          },
+          {
+            "id": "x",
+            "type": "XOR",
+            "props": {}
+          },
+          {
+            "id": "c",
+            "type": "AND",
+            "props": {}
+          },
+          {
+            "id": "s",
+            "type": "OUTPUT",
+            "label": "S"
+          },
+          {
+            "id": "co",
+            "type": "OUTPUT",
+            "label": "CO"
+          }
+        ],
+        "wires": [
+          {
+            "id": "w1",
+            "from": "a:out",
+            "to": "x:in0"
+          },
+          {
+            "id": "w2",
+            "from": "b:out",
+            "to": "x:in1"
+          },
+          {
+            "id": "w3",
+            "from": "a:out",
+            "to": "c:in0"
+          },
+          {
+            "id": "w4",
+            "from": "b:out",
+            "to": "c:in1"
+          },
+          {
+            "id": "w5",
+            "from": "x:out",
+            "to": "s:in"
+          },
+          {
+            "id": "w6",
+            "from": "c:out",
+            "to": "co:in"
+          }
+        ]
+      }
+    }
+  },
+  "run": {
+    "type": "validate"
+  },
+  "expected": {
+    "valid": false,
+    "error": "bad_ic"
+  }
+}

@@ -1,0 +1,29 @@
+{
+  "name": "invalid-bus-width-large",
+  "description": "A bus of 17 bits",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "x"
+    },
+    "nodes": [
+      {
+        "id": "bi",
+        "type": "BUS_INPUT",
+        "label": "BI",
+        "props": {
+          "width": 17,
+          "value": 0
+        }
+      }
+    ],
+    "wires": []
+  },
+  "run": {
+    "type": "validate"
+  },
+  "expected": {
+    "valid": false,
+    "error": "bad_width"
+  }
+}

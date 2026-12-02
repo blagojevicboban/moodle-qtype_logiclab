@@ -1,0 +1,32 @@
+{
+  "name": "invalid-ic-unknown",
+  "description": "An instance without a definition",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "x"
+    },
+    "nodes": [
+      {
+        "id": "u",
+        "type": "SUBCIRCUIT",
+        "props": {
+          "ic": "NOPE",
+          "pins": {
+            "inputs": [],
+            "outputs": [],
+            "widths": {}
+          }
+        }
+      }
+    ],
+    "wires": []
+  },
+  "run": {
+    "type": "validate"
+  },
+  "expected": {
+    "valid": false,
+    "error": "unknown_ic"
+  }
+}

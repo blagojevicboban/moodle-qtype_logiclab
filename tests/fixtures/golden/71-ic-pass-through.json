@@ -1,0 +1,141 @@
+{
+  "name": "ic-pass-through",
+  "description": "An IC that only connects input to output adds no gate and no delay",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "Pass-through IC"
+    },
+    "nodes": [
+      {
+        "id": "a",
+        "type": "INPUT",
+        "label": "A",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "w1",
+        "type": "SUBCIRCUIT",
+        "props": {
+          "ic": "WIRE",
+          "pins": {
+            "inputs": [
+              "x"
+            ],
+            "outputs": [
+              "y"
+            ],
+            "widths": {
+              "x": 1,
+              "y": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "w2",
+        "type": "SUBCIRCUIT",
+        "props": {
+          "ic": "WIRE",
+          "pins": {
+            "inputs": [
+              "x"
+            ],
+            "outputs": [
+              "y"
+            ],
+            "widths": {
+              "x": 1,
+              "y": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "q",
+        "type": "OUTPUT",
+        "label": "Q"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "a:out",
+        "to": "w1:x"
+      },
+      {
+        "id": "w2",
+        "from": "w1:y",
+        "to": "w2:x"
+      },
+      {
+        "id": "w3",
+        "from": "w2:y",
+        "to": "q:in"
+      }
+    ],
+    "ics": {
+      "WIRE": {
+        "schema": "logiclab-v1",
+        "meta": {
+          "title": "Wire"
+        },
+        "nodes": [
+          {
+            "id": "x",
+            "type": "INPUT",
+            "label": "X",
+            "props": {
+              "value": 0
+            }
+          },
+          {
+            "id": "y",
+            "type": "OUTPUT",
+            "label": "Y"
+          }
+        ],
+        "wires": [
+          {
+            "id": "w1",
+            "from": "x:out",
+            "to": "y:in"
+          }
+        ]
+      }
+    }
+  },
+  "run": {
+    "type": "truth_table",
+    "inputs": [
+      "a"
+    ],
+    "outputs": [
+      "q"
+    ]
+  },
+  "expected": {
+    "rows": [
+      {
+        "in": {
+          "a": 0
+        },
+        "out": {
+          "q": 0
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 1
+        },
+        "out": {
+          "q": 1
+        },
+        "osc": false
+      }
+    ]
+  }
+}

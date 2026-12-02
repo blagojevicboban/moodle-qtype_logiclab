@@ -1,0 +1,170 @@
+{
+  "name": "ic-half-adder-analysis",
+  "description": "Gates and depth are counted inside the IC, floating pins on the drawn circuit",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "Half adder IC"
+    },
+    "nodes": [
+      {
+        "id": "a",
+        "type": "INPUT",
+        "label": "A",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "b",
+        "type": "INPUT",
+        "label": "B",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "h1",
+        "type": "SUBCIRCUIT",
+        "props": {
+          "ic": "HA",
+          "pins": {
+            "inputs": [
+              "a",
+              "b"
+            ],
+            "outputs": [
+              "s",
+              "co"
+            ],
+            "widths": {
+              "a": 1,
+              "b": 1,
+              "s": 1,
+              "co": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "s",
+        "type": "OUTPUT",
+        "label": "S"
+      },
+      {
+        "id": "c",
+        "type": "OUTPUT",
+        "label": "C"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "a:out",
+        "to": "h1:a"
+      },
+      {
+        "id": "w2",
+        "from": "b:out",
+        "to": "h1:b"
+      },
+      {
+        "id": "w3",
+        "from": "h1:s",
+        "to": "s:in"
+      },
+      {
+        "id": "w4",
+        "from": "h1:co",
+        "to": "c:in"
+      }
+    ],
+    "ics": {
+      "HA": {
+        "schema": "logiclab-v1",
+        "meta": {
+          "title": "Half adder"
+        },
+        "nodes": [
+          {
+            "id": "a",
+            "type": "INPUT",
+            "label": "A",
+            "props": {
+              "value": 0
+            }
+          },
+          {
+            "id": "b",
+            "type": "INPUT",
+            "label": "B",
+            "props": {
+              "value": 0
+            }
+          },
+          {
+            "id": "x",
+            "type": "XOR",
+            "props": {}
+          },
+          {
+            "id": "c",
+            "type": "AND",
+            "props": {}
+          },
+          {
+            "id": "s",
+            "type": "OUTPUT",
+            "label": "S"
+          },
+          {
+            "id": "co",
+            "type": "OUTPUT",
+            "label": "CO"
+          }
+        ],
+        "wires": [
+          {
+            "id": "w1",
+            "from": "a:out",
+            "to": "x:in0"
+          },
+          {
+            "id": "w2",
+            "from": "b:out",
+            "to": "x:in1"
+          },
+          {
+            "id": "w3",
+            "from": "a:out",
+            "to": "c:in0"
+          },
+          {
+            "id": "w4",
+            "from": "b:out",
+            "to": "c:in1"
+          },
+          {
+            "id": "w5",
+            "from": "x:out",
+            "to": "s:in"
+          },
+          {
+            "id": "w6",
+            "from": "c:out",
+            "to": "co:in"
+          }
+        ]
+      }
+    }
+  },
+  "run": {
+    "type": "analysis"
+  },
+  "expected": {
+    "valid": true,
+    "gates": 2,
+    "depth": 1,
+    "floating": []
+  }
+}

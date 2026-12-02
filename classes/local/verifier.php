@@ -226,6 +226,11 @@ class verifier {
                 return ['key' => 'error_forbidden_type', 'a' => $node['type']];
             }
         }
+        foreach ($allowed === null ? [] : flatten::run($circuit)['circuit']['nodes'] as $node) {
+            if (!in_array($node['type'], circuit::NON_GATES, true) && !in_array($node['type'], $allowed, true)) {
+                return ['key' => 'error_forbidden_type', 'a' => $node['type']];
+            }
+        }
         foreach ($template['nodes'] ?? [] as $node) {
             if (empty($node['locked'])) {
                 continue;
@@ -335,7 +340,7 @@ class verifier {
      */
     private static function run_types(array $check, array $circuit): array {
         $used = [];
-        foreach ($circuit['nodes'] as $node) {
+        foreach (flatten::run($circuit)['circuit']['nodes'] as $node) {
             if (in_array($node['type'], circuit::NON_GATES, true)) {
                 continue;
             }

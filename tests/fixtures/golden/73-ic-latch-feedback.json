@@ -1,0 +1,245 @@
+{
+  "name": "ic-latch-feedback",
+  "description": "Feedback through two IC instances behaves like the flat NOR latch",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "NOR latch from ICs"
+    },
+    "nodes": [
+      {
+        "id": "s",
+        "type": "INPUT",
+        "label": "S",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "r",
+        "type": "INPUT",
+        "label": "R",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "n1",
+        "type": "SUBCIRCUIT",
+        "props": {
+          "ic": "NOR2",
+          "pins": {
+            "inputs": [
+              "a",
+              "b"
+            ],
+            "outputs": [
+              "y"
+            ],
+            "widths": {
+              "a": 1,
+              "b": 1,
+              "y": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "n2",
+        "type": "SUBCIRCUIT",
+        "props": {
+          "ic": "NOR2",
+          "pins": {
+            "inputs": [
+              "a",
+              "b"
+            ],
+            "outputs": [
+              "y"
+            ],
+            "widths": {
+              "a": 1,
+              "b": 1,
+              "y": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "q",
+        "type": "OUTPUT",
+        "label": "Q"
+      },
+      {
+        "id": "qn",
+        "type": "OUTPUT",
+        "label": "QN"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "r:out",
+        "to": "n1:a"
+      },
+      {
+        "id": "w2",
+        "from": "n2:y",
+        "to": "n1:b"
+      },
+      {
+        "id": "w3",
+        "from": "s:out",
+        "to": "n2:a"
+      },
+      {
+        "id": "w4",
+        "from": "n1:y",
+        "to": "n2:b"
+      },
+      {
+        "id": "w5",
+        "from": "n1:y",
+        "to": "q:in"
+      },
+      {
+        "id": "w6",
+        "from": "n2:y",
+        "to": "qn:in"
+      }
+    ],
+    "ics": {
+      "NOR2": {
+        "schema": "logiclab-v1",
+        "meta": {
+          "title": "NOR"
+        },
+        "nodes": [
+          {
+            "id": "a",
+            "type": "INPUT",
+            "label": "A",
+            "props": {
+              "value": 0
+            }
+          },
+          {
+            "id": "b",
+            "type": "INPUT",
+            "label": "B",
+            "props": {
+              "value": 0
+            }
+          },
+          {
+            "id": "g",
+            "type": "NOR",
+            "props": {}
+          },
+          {
+            "id": "y",
+            "type": "OUTPUT",
+            "label": "Y"
+          }
+        ],
+        "wires": [
+          {
+            "id": "w1",
+            "from": "a:out",
+            "to": "g:in0"
+          },
+          {
+            "id": "w2",
+            "from": "b:out",
+            "to": "g:in1"
+          },
+          {
+            "id": "w3",
+            "from": "g:out",
+            "to": "y:in"
+          }
+        ]
+      }
+    }
+  },
+  "run": {
+    "type": "sequence",
+    "clock": null,
+    "outputs": [
+      "q",
+      "qn"
+    ],
+    "steps": [
+      {
+        "set": {
+          "s": 0,
+          "r": 0
+        },
+        "clock": null
+      },
+      {
+        "set": {
+          "s": 1
+        },
+        "clock": null
+      },
+      {
+        "set": {
+          "s": 0
+        },
+        "clock": null
+      },
+      {
+        "set": {
+          "r": 1
+        },
+        "clock": null
+      },
+      {
+        "set": {
+          "r": 0
+        },
+        "clock": null
+      }
+    ]
+  },
+  "expected": {
+    "steps": [
+      {
+        "out": {
+          "q": "X",
+          "qn": "X"
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "q": 1,
+          "qn": 0
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "q": 1,
+          "qn": 0
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "q": 0,
+          "qn": 1
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "q": 0,
+          "qn": 1
+        },
+        "osc": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,40 @@
+{
+  "name": "invalid-width-bus-to-bit",
+  "description": "A bus wired to a single-bit pin",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "x"
+    },
+    "nodes": [
+      {
+        "id": "bi",
+        "type": "BUS_INPUT",
+        "label": "BI",
+        "props": {
+          "width": 2,
+          "value": 0
+        }
+      },
+      {
+        "id": "y",
+        "type": "OUTPUT",
+        "label": "Y"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "bi:out",
+        "to": "y:in"
+      }
+    ]
+  },
+  "run": {
+    "type": "validate"
+  },
+  "expected": {
+    "valid": false,
+    "error": "width"
+  }
+}

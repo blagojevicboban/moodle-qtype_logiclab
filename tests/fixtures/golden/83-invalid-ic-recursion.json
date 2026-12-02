@@ -1,0 +1,91 @@
+{
+  "name": "invalid-ic-recursion",
+  "description": "An IC that contains itself",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "Loop"
+    },
+    "nodes": [
+      {
+        "id": "u",
+        "type": "SUBCIRCUIT",
+        "props": {
+          "ic": "LOOP",
+          "pins": {
+            "inputs": [
+              "x"
+            ],
+            "outputs": [],
+            "widths": {
+              "x": 1
+            }
+          }
+        }
+      },
+      {
+        "id": "a",
+        "type": "INPUT",
+        "label": "A",
+        "props": {
+          "value": 0
+        }
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "a:out",
+        "to": "u:x"
+      }
+    ],
+    "ics": {
+      "LOOP": {
+        "schema": "logiclab-v1",
+        "meta": {
+          "title": "Loop body"
+        },
+        "nodes": [
+          {
+            "id": "x",
+            "type": "INPUT",
+            "label": "X",
+            "props": {
+              "value": 0
+            }
+          },
+          {
+            "id": "u",
+            "type": "SUBCIRCUIT",
+            "props": {
+              "ic": "LOOP",
+              "pins": {
+                "inputs": [
+                  "x"
+                ],
+                "outputs": [],
+                "widths": {
+                  "x": 1
+                }
+              }
+            }
+          }
+        ],
+        "wires": [
+          {
+            "id": "w1",
+            "from": "x:out",
+            "to": "u:x"
+          }
+        ]
+      }
+    }
+  },
+  "run": {
+    "type": "validate"
+  },
+  "expected": {
+    "valid": false,
+    "error": "recursion"
+  }
+}

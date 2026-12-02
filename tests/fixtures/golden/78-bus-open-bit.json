@@ -1,0 +1,81 @@
+{
+  "name": "bus-open-bit",
+  "description": "A merger bit that nothing drives reads X",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "Merger with open bit"
+    },
+    "nodes": [
+      {
+        "id": "a",
+        "type": "INPUT",
+        "label": "A",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "mg",
+        "type": "MERGER",
+        "props": {
+          "width": 2
+        }
+      },
+      {
+        "id": "bo",
+        "type": "BUS_OUTPUT",
+        "label": "BO",
+        "props": {
+          "width": 2
+        }
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "a:out",
+        "to": "mg:b1"
+      },
+      {
+        "id": "w2",
+        "from": "mg:out",
+        "to": "bo:in"
+      }
+    ]
+  },
+  "run": {
+    "type": "truth_table",
+    "inputs": [
+      "a"
+    ],
+    "outputs": [
+      "bo[0]",
+      "bo[1]"
+    ]
+  },
+  "expected": {
+    "rows": [
+      {
+        "in": {
+          "a": 0
+        },
+        "out": {
+          "bo[0]": "X",
+          "bo[1]": 0
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 1
+        },
+        "out": {
+          "bo[0]": "X",
+          "bo[1]": 1
+        },
+        "osc": false
+      }
+    ]
+  }
+}

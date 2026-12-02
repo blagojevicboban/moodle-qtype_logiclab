@@ -192,6 +192,34 @@ final class verifier_test extends \basic_testcase {
     }
 
     /**
+     * A forbidden component cannot be hidden inside an integrated circuit.
+     */
+    public function test_allowed_types_look_inside_integrated_circuits(): void {
+        $template = $this->half_adder();
+        $template['constraints'] = ['allowedTypes' => ['INPUT', 'OUTPUT', 'XOR', 'AND', 'SUBCIRCUIT']];
+        $answer = $this->half_adder();
+        $answer['nodes'][2] = ['id' => 'x', 'type' => 'SUBCIRCUIT', 'props' => ['ic' => 'MYOR', 'pins' => [
+            'inputs' => ['i0', 'i1'], 'outputs' => ['y'], 'widths' => ['i0' => 1, 'i1' => 1, 'y' => 1]]]];
+        $answer['wires'][0]['to'] = 'x:i0';
+        $answer['wires'][1]['to'] = 'x:i1';
+        $answer['wires'][4]['from'] = 'x:y';
+        $answer['ics'] = ['MYOR' => [
+            'schema' => 'logiclab-v1',
+            'nodes' => [
+                ['id' => 'i0', 'type' => 'INPUT'], ['id' => 'i1', 'type' => 'INPUT'], ['id' => 'g', 'type' => 'OR'],
+                ['id' => 'y', 'type' => 'OUTPUT'],
+            ],
+            'wires' => [
+                ['id' => 'v1', 'from' => 'i0:out', 'to' => 'g:in0'], ['id' => 'v2', 'from' => 'i1:out', 'to' => 'g:in1'],
+                ['id' => 'v3', 'from' => 'g:out', 'to' => 'y:in'],
+            ],
+        ]];
+        $report = verifier::grade($template, $this->checks(), json_encode($answer));
+        $this->assertSame('error_forbidden_type', $report['error']['key']);
+        $this->assertSame('OR', $report['error']['a']);
+    }
+
+    /**
      * Too large an answer is refused before it is parsed.
      */
     public function test_size_limit(): void {

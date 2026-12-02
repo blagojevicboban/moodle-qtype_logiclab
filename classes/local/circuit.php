@@ -59,7 +59,8 @@ class circuit {
     /** @var string[] Sequential elements. */
     public const SEQUENTIAL = ['D_FF', 'T_FF', 'JK_FF', 'SR_LATCH'];
     /** @var string[] Node types that are not counted as gates. */
-    public const NON_GATES = ['INPUT', 'CLOCK', 'OUTPUT', 'SEVEN_SEG', 'CONST_0', 'CONST_1', 'PROBE', 'TUNNEL', 'NOTE', 'JUNCTION'];
+    public const NON_GATES = ['INPUT', 'CLOCK', 'OUTPUT', 'SEVEN_SEG', 'CONST_0', 'CONST_1', 'PROBE', 'TUNNEL', 'NOTE', 'JUNCTION',
+        'BUS_INPUT', 'BUS_OUTPUT', 'SPLITTER', 'MERGER', 'SUBCIRCUIT'];
     /** @var string[] Input pins that read 0 when unconnected. */
     public const OPTIONAL_PINS = ['SET', 'RESET'];
 
@@ -70,6 +71,37 @@ class circuit {
         'JK_FF' => ['J', 'K', 'CLK', 'SET', 'RESET'],
         'SR_LATCH' => ['S', 'R'],
     ];
+
+    /**
+     * Number of bits of a bus node (BUS_INPUT, BUS_OUTPUT, SPLITTER, MERGER), 4 when not set.
+     *
+     * @param array $node circuit node
+     * @return int
+     */
+    public static function bus_width(array $node): int {
+        return (int) ($node['props']['width'] ?? 4);
+    }
+
+    /**
+     * Number of bits carried by a pin: 1 except on the bus side of bus nodes and on integrated circuit pins.
+     *
+     * @param array $node circuit node
+     * @param string $pin pin name
+     * @return int
+     */
+    public static function pin_width(array $node, string $pin): int {
+        $type = $node['type'] ?? '';
+        if (
+            $type === 'BUS_INPUT' || $type === 'BUS_OUTPUT' || ($type === 'SPLITTER' && $pin === 'in')
+            || ($type === 'MERGER' && $pin === 'out')
+        ) {
+            return self::bus_width($node);
+        }
+        if ($type === 'SUBCIRCUIT') {
+            return (int) ($node['props']['pins']['widths'][$pin] ?? 1);
+        }
+        return 1;
+    }
 
     /**
      * Pins of a node.
@@ -102,6 +134,23 @@ class circuit {
         if ($type === 'TRISTATE') {
             return ['inputs' => ['in', 'en'], 'outputs' => ['out']];
         }
+        if ($type === 'BUS_INPUT') {
+            return ['inputs' => [], 'outputs' => ['out']];
+        }
+        if ($type === 'BUS_OUTPUT') {
+            return ['inputs' => ['in'], 'outputs' => []];
+        }
+        if ($type === 'SPLITTER' || $type === 'MERGER') {
+            $bits = [];
+            for ($i = 0; $i < self::bus_width($node); $i++) {
+                $bits[] = 'b' . $i;
+            }
+            return $type === 'SPLITTER' ? ['inputs' => ['in'], 'outputs' => $bits] : ['inputs' => $bits, 'outputs' => ['out']];
+        }
+        if ($type === 'SUBCIRCUIT') {
+            $pins = $node['props']['pins'] ?? [];
+            return ['inputs' => array_values($pins['inputs'] ?? []), 'outputs' => array_values($pins['outputs'] ?? [])];
+        }
         if ($type === 'JUNCTION') {
             $n = (int) ($node['props']['inputs'] ?? 2);
             $inputs = [];
@@ -120,7 +169,8 @@ class circuit {
      * Structural validation; returns the first error found.
      *
      * @param mixed $circuit decoded circuit
-     * @return string|null error code (schema, unknown_type, duplicate_id, bad_pin, multi_driver, limit) or null
+     * @return string|null error code (schema, unknown_type, duplicate_id, bad_pin, multi_driver, limit, unknown_ic, bad_ic,
+     *     bad_width, width, recursion) or null
      */
     public static function validate($circuit): ?string {
         $wellformed = is_array($circuit) && ($circuit['schema'] ?? null) === self::SCHEMA
@@ -128,6 +178,67 @@ class circuit {
         if (!$wellformed) {
             return 'schema';
         }
+        $ics = is_array($circuit['ics'] ?? null) ? $circuit['ics'] : [];
+        $error = self::check_level($circuit, $ics);
+        if ($error !== null) {
+            return $error;
+        }
+        foreach ($ics as $def) {
+            if (!is_array($def) || !is_array($def['nodes'] ?? null) || !is_array($def['wires'] ?? null)) {
+                return 'bad_ic';
+            }
+            $inner = self::check_level($def, $ics);
+            if ($inner !== null) {
+                return $inner;
+            }
+        }
+        if (self::has_recursion($ics)) {
+            return 'recursion';
+        }
+        if (flatten::is_hierarchical($circuit) && flatten::run($circuit)['toobig']) {
+            return 'limit';
+        }
+        return null;
+    }
+
+    /**
+     * True when an integrated circuit definition contains itself, directly or through others.
+     *
+     * @param array $ics definitions by key
+     * @return bool
+     */
+    private static function has_recursion(array $ics): bool {
+        foreach (array_keys($ics) as $start) {
+            $seen = [];
+            $queue = [$start];
+            while ($queue) {
+                $key = array_pop($queue);
+                foreach ($ics[$key]['nodes'] as $node) {
+                    $ref = $node['props']['ic'] ?? null;
+                    if ($node['type'] !== 'SUBCIRCUIT' || $ref === null || !isset($ics[$ref])) {
+                        continue;
+                    }
+                    if ((string) $ref === (string) $start) {
+                        return true;
+                    }
+                    if (!isset($seen[$ref])) {
+                        $seen[$ref] = true;
+                        $queue[] = $ref;
+                    }
+                }
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Error of one circuit level: nodes first, then wires.
+     *
+     * @param array $circuit the top circuit or one definition
+     * @param array $ics integrated circuit definitions by key
+     * @return string|null error code or null
+     */
+    private static function check_level(array $circuit, array $ics): ?string {
         if (count($circuit['nodes']) > self::MAX_NODES || count($circuit['wires']) > self::MAX_WIRES) {
             return 'limit';
         }
@@ -141,6 +252,10 @@ class circuit {
                 return 'duplicate_id';
             }
             $byid[$node['id']] = $node;
+            $nodeerror = self::check_node($node, $ics);
+            if ($nodeerror !== null) {
+                return $nodeerror;
+            }
         }
         $driven = [];
         $wireids = [];
@@ -162,8 +277,42 @@ class circuit {
                 return 'multi_driver';
             }
             $driven[$wire['to']] = true;
+            if (self::pin_width($byid[$fromid], $frompin) !== self::pin_width($byid[$toid], $topin)) {
+                return 'width';
+            }
         }
         return null;
+    }
+
+    /**
+     * Width and integrated circuit checks of one node.
+     *
+     * @param array $node node
+     * @param array $ics definitions by key
+     * @return string|null error code or null
+     */
+    private static function check_node(array $node, array $ics): ?string {
+        $type = $node['type'] ?? '';
+        if (in_array($type, ['BUS_INPUT', 'BUS_OUTPUT', 'SPLITTER', 'MERGER'], true)) {
+            if (!isset($node['props']['width'])) {
+                return null;
+            }
+            $w = $node['props']['width'];
+            return is_int($w) && $w >= 1 && $w <= 16 ? null : 'bad_width';
+        }
+        if ($type !== 'SUBCIRCUIT') {
+            return null;
+        }
+        $def = $ics[$node['props']['ic'] ?? ''] ?? null;
+        if (!is_array($def) || !is_array($def['nodes'] ?? null)) {
+            return 'unknown_ic';
+        }
+        $norm = static function (array $pins): string {
+            $widths = $pins['widths'] ?? [];
+            ksort($widths);
+            return json_encode([array_values($pins['inputs'] ?? []), array_values($pins['outputs'] ?? []), $widths]);
+        };
+        return $norm(flatten::ic_pins($def)) === $norm($node['props']['pins'] ?? []) ? null : 'bad_ic';
     }
 
     /**
@@ -172,13 +321,22 @@ class circuit {
      * @param array $circuit validated circuit
      * @return array ['valid' => true, 'gates' => int, 'depth' => int|null, 'floating' => string[]]
      */
-    public static function analyse(array $circuit): array {
+    public static function analyse(array $drawn): array {
+        $circuit = flatten::run($drawn)['circuit'];
         $gates = 0;
         $wired = [];
-        foreach ($circuit['wires'] as $wire) {
+        foreach ($drawn['wires'] as $wire) {
             $wired[$wire['to']] = true;
         }
         $floating = [];
+        foreach ($drawn['nodes'] as $node) {
+            $pins = self::pins_of($node);
+            foreach ($pins ? $pins['inputs'] : [] as $pin) {
+                if (!in_array($pin, self::OPTIONAL_PINS, true) && !isset($wired[$node['id'] . ':' . $pin])) {
+                    $floating[] = $node['id'] . ':' . $pin;
+                }
+            }
+        }
         $comb = [];
         $types = [];
         foreach ($circuit['nodes'] as $node) {
@@ -191,12 +349,6 @@ class circuit {
                 || in_array($node['type'], ['TRISTATE', 'JUNCTION'], true)
             ) {
                 $comb[$node['id']] = true;
-            }
-            $pins = self::pins_of($node);
-            foreach ($pins ? $pins['inputs'] : [] as $pin) {
-                if (!in_array($pin, self::OPTIONAL_PINS, true) && !isset($wired[$node['id'] . ':' . $pin])) {
-                    $floating[] = $node['id'] . ':' . $pin;
-                }
             }
         }
         sort($floating, SORT_STRING);

@@ -1,0 +1,152 @@
+{
+  "name": "bus-through-ic-analysis",
+  "description": "The two inverters inside the IC are the only gates",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "Bus through an IC"
+    },
+    "nodes": [
+      {
+        "id": "bi",
+        "type": "BUS_INPUT",
+        "label": "BI",
+        "props": {
+          "width": 2,
+          "value": 0
+        }
+      },
+      {
+        "id": "u1",
+        "type": "SUBCIRCUIT",
+        "props": {
+          "ic": "INV2",
+          "pins": {
+            "inputs": [
+              "x"
+            ],
+            "outputs": [
+              "y"
+            ],
+            "widths": {
+              "x": 2,
+              "y": 2
+            }
+          }
+        }
+      },
+      {
+        "id": "bo",
+        "type": "BUS_OUTPUT",
+        "label": "BO",
+        "props": {
+          "width": 2
+        }
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "bi:out",
+        "to": "u1:x"
+      },
+      {
+        "id": "w2",
+        "from": "u1:y",
+        "to": "bo:in"
+      }
+    ],
+    "ics": {
+      "INV2": {
+        "schema": "logiclab-v1",
+        "meta": {
+          "title": "Bus inverter"
+        },
+        "nodes": [
+          {
+            "id": "x",
+            "type": "BUS_INPUT",
+            "label": "X",
+            "props": {
+              "width": 2,
+              "value": 0
+            }
+          },
+          {
+            "id": "s",
+            "type": "SPLITTER",
+            "props": {
+              "width": 2
+            }
+          },
+          {
+            "id": "n0",
+            "type": "NOT",
+            "props": {}
+          },
+          {
+            "id": "n1",
+            "type": "NOT",
+            "props": {}
+          },
+          {
+            "id": "m",
+            "type": "MERGER",
+            "props": {
+              "width": 2
+            }
+          },
+          {
+            "id": "y",
+            "type": "BUS_OUTPUT",
+            "label": "Y",
+            "props": {
+              "width": 2
+            }
+          }
+        ],
+        "wires": [
+          {
+            "id": "w1",
+            "from": "x:out",
+            "to": "s:in"
+          },
+          {
+            "id": "w2",
+            "from": "s:b0",
+            "to": "n0:in0"
+          },
+          {
+            "id": "w3",
+            "from": "s:b1",
+            "to": "n1:in0"
+          },
+          {
+            "id": "w4",
+            "from": "n0:out",
+            "to": "m:b0"
+          },
+          {
+            "id": "w5",
+            "from": "n1:out",
+            "to": "m:b1"
+          },
+          {
+            "id": "w6",
+            "from": "m:out",
+            "to": "y:in"
+          }
+        ]
+      }
+    }
+  },
+  "run": {
+    "type": "analysis"
+  },
+  "expected": {
+    "valid": true,
+    "gates": 2,
+    "depth": 1,
+    "floating": []
+  }
+}

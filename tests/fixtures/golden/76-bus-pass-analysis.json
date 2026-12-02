@@ -1,0 +1,45 @@
+{
+  "name": "bus-pass-analysis",
+  "description": "Bus ports are not gates",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "Bus pass"
+    },
+    "nodes": [
+      {
+        "id": "bi",
+        "type": "BUS_INPUT",
+        "label": "BI",
+        "props": {
+          "width": 2,
+          "value": 0
+        }
+      },
+      {
+        "id": "bo",
+        "type": "BUS_OUTPUT",
+        "label": "BO",
+        "props": {
+          "width": 2
+        }
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "bi:out",
+        "to": "bo:in"
+      }
+    ]
+  },
+  "run": {
+    "type": "analysis"
+  },
+  "expected": {
+    "valid": true,
+    "gates": 0,
+    "depth": 0,
+    "floating": []
+  }
+}

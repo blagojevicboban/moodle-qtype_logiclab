@@ -1,0 +1,43 @@
+{
+  "name": "invalid-width-mismatch",
+  "description": "Buses of different widths",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "x"
+    },
+    "nodes": [
+      {
+        "id": "bi",
+        "type": "BUS_INPUT",
+        "label": "BI",
+        "props": {
+          "width": 2,
+          "value": 0
+        }
+      },
+      {
+        "id": "bo",
+        "type": "BUS_OUTPUT",
+        "label": "BO",
+        "props": {
+          "width": 4
+        }
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "bi:out",
+        "to": "bo:in"
+      }
+    ]
+  },
+  "run": {
+    "type": "validate"
+  },
+  "expected": {
+    "valid": false,
+    "error": "width"
+  }
+}

@@ -1,0 +1,58 @@
+{
+  "name": "bus-open-analysis",
+  "description": "The open merger pin is floating",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "Merger with open bit"
+    },
+    "nodes": [
+      {
+        "id": "a",
+        "type": "INPUT",
+        "label": "A",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "mg",
+        "type": "MERGER",
+        "props": {
+          "width": 2
+        }
+      },
+      {
+        "id": "bo",
+        "type": "BUS_OUTPUT",
+        "label": "BO",
+        "props": {
+          "width": 2
+        }
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "a:out",
+        "to": "mg:b1"
+      },
+      {
+        "id": "w2",
+        "from": "mg:out",
+        "to": "bo:in"
+      }
+    ]
+  },
+  "run": {
+    "type": "analysis"
+  },
+  "expected": {
+    "valid": true,
+    "gates": 0,
+    "depth": 0,
+    "floating": [
+      "mg:b0"
+    ]
+  }
+}

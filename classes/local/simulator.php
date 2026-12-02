@@ -49,13 +49,18 @@ class simulator {
     private array $vals = [];
     /** @var int[] lastClk by node index. */
     private array $last = [];
+    /** @var int[] Widths of the bus inputs by id. */
+    private array $businputs = [];
 
     /**
      * Compile a validated circuit.
      *
      * @param array $circuit circuit that passed circuit::validate()
      */
-    public function __construct(array $circuit) {
+    public function __construct(array $drawn) {
+        $flat = flatten::run($drawn);
+        $circuit = $flat['circuit'];
+        $this->businputs = $flat['businputs'];
         $nets = 2;
         $outnet = [];
         foreach ($circuit['nodes'] as $node) {
@@ -128,6 +133,12 @@ class simulator {
      * @param int $value 0 or 1
      */
     public function set_input(string $id, int $value): void {
+        if (isset($this->businputs[$id])) {
+            for ($i = 0; $i < $this->businputs[$id]; $i++) {
+                $this->set_input($id . '[' . $i . ']', intdiv($value, 2 ** $i) % 2);
+            }
+            return;
+        }
         $index = $this->byid[$id];
         $this->nodes[$index]['value'] = $value ? 1 : 0;
         $this->vals[$this->nodes[$index]['outs'][0]] = $this->nodes[$index]['value'];
