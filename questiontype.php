@@ -46,6 +46,13 @@ class qtype_logiclab extends question_type {
             'startcircuit',
             'checks',
             'showanalyzer',
+            'correctfeedback',
+            'correctfeedbackformat',
+            'partiallycorrectfeedback',
+            'partiallycorrectfeedbackformat',
+            'incorrectfeedback',
+            'incorrectfeedbackformat',
+            'shownumcorrect',
         ];
     }
 

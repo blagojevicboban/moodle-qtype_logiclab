@@ -22,8 +22,6 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-defined('MOODLE_INTERNAL') || die();
-
 /**
  * Test helper class for qtype_logiclab.
  *
@@ -51,8 +49,10 @@ class qtype_logiclab_test_helper extends question_test_helper {
             'schema' => 'logiclab-v1',
             'meta' => ['title' => 'AND gate'],
             'nodes' => [
-                ['id' => 'a', 'type' => 'INPUT', 'label' => 'A', 'x' => 40, 'y' => 40, 'locked' => true, 'props' => ['value' => 0]],
-                ['id' => 'b', 'type' => 'INPUT', 'label' => 'B', 'x' => 40, 'y' => 120, 'locked' => true, 'props' => ['value' => 0]],
+                ['id' => 'a', 'type' => 'INPUT', 'label' => 'A', 'x' => 40, 'y' => 40, 'locked' => true,
+                    'props' => ['value' => 0]],
+                ['id' => 'b', 'type' => 'INPUT', 'label' => 'B', 'x' => 40, 'y' => 120, 'locked' => true,
+                    'props' => ['value' => 0]],
                 ['id' => 'g1', 'type' => 'AND', 'x' => 180, 'y' => 80],
                 ['id' => 'y', 'type' => 'OUTPUT', 'label' => 'Y', 'x' => 320, 'y' => 80, 'locked' => true],
             ],
