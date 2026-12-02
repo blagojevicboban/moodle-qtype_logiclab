@@ -1,0 +1,52 @@
+{
+  "name": "invalid-multi-driver",
+  "description": "Two wires into one input pin",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "x"
+    },
+    "nodes": [
+      {
+        "id": "a",
+        "type": "INPUT",
+        "label": "A",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "b",
+        "type": "INPUT",
+        "label": "B",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "y",
+        "type": "OUTPUT",
+        "label": "Y"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "a:out",
+        "to": "y:in"
+      },
+      {
+        "id": "w2",
+        "from": "b:out",
+        "to": "y:in"
+      }
+    ]
+  },
+  "run": {
+    "type": "validate"
+  },
+  "expected": {
+    "valid": false,
+    "error": "multi_driver"
+  }
+}

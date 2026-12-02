@@ -1,0 +1,164 @@
+{
+  "name": "d-ff-edge",
+  "description": "Rising edge only; level and falling edge do nothing; Q starts as X",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "D flip-flop"
+    },
+    "nodes": [
+      {
+        "id": "d",
+        "type": "INPUT",
+        "label": "D",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "clk",
+        "type": "INPUT",
+        "label": "CLK",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "ff",
+        "type": "D_FF",
+        "props": {}
+      },
+      {
+        "id": "q",
+        "type": "OUTPUT",
+        "label": "Q"
+      },
+      {
+        "id": "qn",
+        "type": "OUTPUT",
+        "label": "QN"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "d:out",
+        "to": "ff:D"
+      },
+      {
+        "id": "w2",
+        "from": "clk:out",
+        "to": "ff:CLK"
+      },
+      {
+        "id": "w3",
+        "from": "ff:Q",
+        "to": "q:in"
+      },
+      {
+        "id": "w4",
+        "from": "ff:QN",
+        "to": "qn:in"
+      }
+    ]
+  },
+  "run": {
+    "type": "sequence",
+    "clock": "clk",
+    "outputs": [
+      "q",
+      "qn"
+    ],
+    "steps": [
+      {
+        "set": {
+          "d": 0
+        },
+        "clock": null
+      },
+      {
+        "set": {
+          "d": 1
+        },
+        "clock": "pulse"
+      },
+      {
+        "set": {
+          "d": 0
+        },
+        "clock": null
+      },
+      {
+        "set": {},
+        "clock": "rise"
+      },
+      {
+        "set": {
+          "d": 1
+        },
+        "clock": null
+      },
+      {
+        "set": {},
+        "clock": "fall"
+      },
+      {
+        "set": {},
+        "clock": "rise"
+      }
+    ]
+  },
+  "expected": {
+    "steps": [
+      {
+        "out": {
+          "q": "X",
+          "qn": "X"
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "q": 1,
+          "qn": 0
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "q": 1,
+          "qn": 0
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "q": 0,
+          "qn": 1
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "q": 0,
+          "qn": 1
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "q": 0,
+          "qn": 1
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "q": 1,
+          "qn": 0
+        },
+        "osc": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,169 @@
+{
+  "name": "sr-latch-primitive",
+  "description": "Primitive SR latch",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "SR"
+    },
+    "nodes": [
+      {
+        "id": "s",
+        "type": "INPUT",
+        "label": "S",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "r",
+        "type": "INPUT",
+        "label": "R",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "l",
+        "type": "SR_LATCH",
+        "props": {}
+      },
+      {
+        "id": "q",
+        "type": "OUTPUT",
+        "label": "Q"
+      },
+      {
+        "id": "qn",
+        "type": "OUTPUT",
+        "label": "QN"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "s:out",
+        "to": "l:S"
+      },
+      {
+        "id": "w2",
+        "from": "r:out",
+        "to": "l:R"
+      },
+      {
+        "id": "w3",
+        "from": "l:Q",
+        "to": "q:in"
+      },
+      {
+        "id": "w4",
+        "from": "l:QN",
+        "to": "qn:in"
+      }
+    ]
+  },
+  "run": {
+    "type": "sequence",
+    "clock": null,
+    "outputs": [
+      "q",
+      "qn"
+    ],
+    "steps": [
+      {
+        "set": {},
+        "clock": null
+      },
+      {
+        "set": {
+          "s": 1
+        },
+        "clock": null
+      },
+      {
+        "set": {
+          "s": 0
+        },
+        "clock": null
+      },
+      {
+        "set": {
+          "r": 1
+        },
+        "clock": null
+      },
+      {
+        "set": {
+          "s": 1
+        },
+        "clock": null
+      },
+      {
+        "set": {
+          "s": 0,
+          "r": 0
+        },
+        "clock": null
+      },
+      {
+        "set": {
+          "s": 1
+        },
+        "clock": null
+      }
+    ]
+  },
+  "expected": {
+    "steps": [
+      {
+        "out": {
+          "q": "X",
+          "qn": "X"
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "q": 1,
+          "qn": 0
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "q": 1,
+          "qn": 0
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "q": 0,
+          "qn": 1
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "q": "X",
+          "qn": "X"
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "q": "X",
+          "qn": "X"
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "q": 1,
+          "qn": 0
+        },
+        "osc": false
+      }
+    ]
+  }
+}

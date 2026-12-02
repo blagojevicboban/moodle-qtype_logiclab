@@ -1,0 +1,32 @@
+{
+  "name": "invalid-unknown-type",
+  "description": "Unknown node type",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "x"
+    },
+    "nodes": [
+      {
+        "id": "a",
+        "type": "INPUT",
+        "label": "A",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "g",
+        "type": "FLUXCAP"
+      }
+    ],
+    "wires": []
+  },
+  "run": {
+    "type": "validate"
+  },
+  "expected": {
+    "valid": false,
+    "error": "unknown_type"
+  }
+}

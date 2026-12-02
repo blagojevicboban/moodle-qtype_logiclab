@@ -1,0 +1,67 @@
+{
+  "name": "ff-unknown-d",
+  "description": "Unconnected D samples X",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "Open D"
+    },
+    "nodes": [
+      {
+        "id": "clk",
+        "type": "INPUT",
+        "label": "CLK",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "ff",
+        "type": "D_FF",
+        "props": {
+          "init": 0
+        }
+      },
+      {
+        "id": "q",
+        "type": "OUTPUT",
+        "label": "Q"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "clk:out",
+        "to": "ff:CLK"
+      },
+      {
+        "id": "w2",
+        "from": "ff:Q",
+        "to": "q:in"
+      }
+    ]
+  },
+  "run": {
+    "type": "sequence",
+    "clock": "clk",
+    "outputs": [
+      "q"
+    ],
+    "steps": [
+      {
+        "set": {},
+        "clock": "pulse"
+      }
+    ]
+  },
+  "expected": {
+    "steps": [
+      {
+        "out": {
+          "q": "X"
+        },
+        "osc": false
+      }
+    ]
+  }
+}

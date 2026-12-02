@@ -1,0 +1,145 @@
+{
+  "name": "floating-pins",
+  "description": "Unconnected input reads X; 0 dominates AND, 1 dominates OR",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "Floating pins"
+    },
+    "nodes": [
+      {
+        "id": "a",
+        "type": "INPUT",
+        "label": "A",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "g_and",
+        "type": "AND",
+        "props": {}
+      },
+      {
+        "id": "g_or",
+        "type": "OR",
+        "props": {}
+      },
+      {
+        "id": "g_xor",
+        "type": "XOR",
+        "props": {}
+      },
+      {
+        "id": "g_not",
+        "type": "NOT",
+        "props": {}
+      },
+      {
+        "id": "o_and",
+        "type": "OUTPUT",
+        "label": "O_AND"
+      },
+      {
+        "id": "o_or",
+        "type": "OUTPUT",
+        "label": "O_OR"
+      },
+      {
+        "id": "o_xor",
+        "type": "OUTPUT",
+        "label": "O_XOR"
+      },
+      {
+        "id": "o_not",
+        "type": "OUTPUT",
+        "label": "O_NOT"
+      },
+      {
+        "id": "o_open",
+        "type": "OUTPUT",
+        "label": "O_OPEN"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "a:out",
+        "to": "g_and:in0"
+      },
+      {
+        "id": "w2",
+        "from": "a:out",
+        "to": "g_or:in0"
+      },
+      {
+        "id": "w3",
+        "from": "a:out",
+        "to": "g_xor:in0"
+      },
+      {
+        "id": "w4",
+        "from": "g_and:out",
+        "to": "o_and:in"
+      },
+      {
+        "id": "w5",
+        "from": "g_or:out",
+        "to": "o_or:in"
+      },
+      {
+        "id": "w6",
+        "from": "g_xor:out",
+        "to": "o_xor:in"
+      },
+      {
+        "id": "w7",
+        "from": "g_not:out",
+        "to": "o_not:in"
+      }
+    ]
+  },
+  "run": {
+    "type": "truth_table",
+    "inputs": [
+      "a"
+    ],
+    "outputs": [
+      "o_and",
+      "o_or",
+      "o_xor",
+      "o_not",
+      "o_open"
+    ]
+  },
+  "expected": {
+    "rows": [
+      {
+        "in": {
+          "a": 0
+        },
+        "out": {
+          "o_and": 0,
+          "o_or": "X",
+          "o_xor": "X",
+          "o_not": "X",
+          "o_open": "X"
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 1
+        },
+        "out": {
+          "o_and": "X",
+          "o_or": 1,
+          "o_xor": "X",
+          "o_not": "X",
+          "o_open": "X"
+        },
+        "osc": false
+      }
+    ]
+  }
+}

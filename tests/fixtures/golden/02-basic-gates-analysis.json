@@ -1,0 +1,189 @@
+{
+  "name": "basic-gates-analysis",
+  "description": "Six gates in parallel, depth 1",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "Basic gates"
+    },
+    "nodes": [
+      {
+        "id": "a",
+        "type": "INPUT",
+        "label": "A",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "b",
+        "type": "INPUT",
+        "label": "B",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "g_and",
+        "type": "AND",
+        "props": {}
+      },
+      {
+        "id": "g_or",
+        "type": "OR",
+        "props": {}
+      },
+      {
+        "id": "g_nand",
+        "type": "NAND",
+        "props": {}
+      },
+      {
+        "id": "g_nor",
+        "type": "NOR",
+        "props": {}
+      },
+      {
+        "id": "g_xor",
+        "type": "XOR",
+        "props": {}
+      },
+      {
+        "id": "g_xnor",
+        "type": "XNOR",
+        "props": {}
+      },
+      {
+        "id": "o_and",
+        "type": "OUTPUT",
+        "label": "O_AND"
+      },
+      {
+        "id": "o_or",
+        "type": "OUTPUT",
+        "label": "O_OR"
+      },
+      {
+        "id": "o_nand",
+        "type": "OUTPUT",
+        "label": "O_NAND"
+      },
+      {
+        "id": "o_nor",
+        "type": "OUTPUT",
+        "label": "O_NOR"
+      },
+      {
+        "id": "o_xor",
+        "type": "OUTPUT",
+        "label": "O_XOR"
+      },
+      {
+        "id": "o_xnor",
+        "type": "OUTPUT",
+        "label": "O_XNOR"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "a:out",
+        "to": "g_and:in0"
+      },
+      {
+        "id": "w2",
+        "from": "b:out",
+        "to": "g_and:in1"
+      },
+      {
+        "id": "w3",
+        "from": "g_and:out",
+        "to": "o_and:in"
+      },
+      {
+        "id": "w4",
+        "from": "a:out",
+        "to": "g_or:in0"
+      },
+      {
+        "id": "w5",
+        "from": "b:out",
+        "to": "g_or:in1"
+      },
+      {
+        "id": "w6",
+        "from": "g_or:out",
+        "to": "o_or:in"
+      },
+      {
+        "id": "w7",
+        "from": "a:out",
+        "to": "g_nand:in0"
+      },
+      {
+        "id": "w8",
+        "from": "b:out",
+        "to": "g_nand:in1"
+      },
+      {
+        "id": "w9",
+        "from": "g_nand:out",
+        "to": "o_nand:in"
+      },
+      {
+        "id": "w10",
+        "from": "a:out",
+        "to": "g_nor:in0"
+      },
+      {
+        "id": "w11",
+        "from": "b:out",
+        "to": "g_nor:in1"
+      },
+      {
+        "id": "w12",
+        "from": "g_nor:out",
+        "to": "o_nor:in"
+      },
+      {
+        "id": "w13",
+        "from": "a:out",
+        "to": "g_xor:in0"
+      },
+      {
+        "id": "w14",
+        "from": "b:out",
+        "to": "g_xor:in1"
+      },
+      {
+        "id": "w15",
+        "from": "g_xor:out",
+        "to": "o_xor:in"
+      },
+      {
+        "id": "w16",
+        "from": "a:out",
+        "to": "g_xnor:in0"
+      },
+      {
+        "id": "w17",
+        "from": "b:out",
+        "to": "g_xnor:in1"
+      },
+      {
+        "id": "w18",
+        "from": "g_xnor:out",
+        "to": "o_xnor:in"
+      }
+    ]
+  },
+  "run": {
+    "type": "analysis"
+  },
+  "expected": {
+    "valid": true,
+    "gates": 6,
+    "depth": 1,
+    "floating": []
+  }
+}

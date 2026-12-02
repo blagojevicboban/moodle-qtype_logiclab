@@ -1,0 +1,44 @@
+{
+  "name": "invalid-bad-pin",
+  "description": "Wire to a pin that does not exist",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "x"
+    },
+    "nodes": [
+      {
+        "id": "a",
+        "type": "INPUT",
+        "label": "A",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "g",
+        "type": "AND",
+        "props": {}
+      },
+      {
+        "id": "y",
+        "type": "OUTPUT",
+        "label": "Y"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "a:out",
+        "to": "g:in5"
+      }
+    ]
+  },
+  "run": {
+    "type": "validate"
+  },
+  "expected": {
+    "valid": false,
+    "error": "bad_pin"
+  }
+}

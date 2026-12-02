@@ -1,0 +1,139 @@
+{
+  "name": "nor-latch-table",
+  "description": "NOR latch evaluated from power-up per row",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "NOR latch"
+    },
+    "nodes": [
+      {
+        "id": "s",
+        "type": "INPUT",
+        "label": "S",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "r",
+        "type": "INPUT",
+        "label": "R",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "n1",
+        "type": "NOR",
+        "props": {}
+      },
+      {
+        "id": "n2",
+        "type": "NOR",
+        "props": {}
+      },
+      {
+        "id": "q",
+        "type": "OUTPUT",
+        "label": "Q"
+      },
+      {
+        "id": "qn",
+        "type": "OUTPUT",
+        "label": "QN"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "r:out",
+        "to": "n1:in0"
+      },
+      {
+        "id": "w2",
+        "from": "n2:out",
+        "to": "n1:in1"
+      },
+      {
+        "id": "w3",
+        "from": "s:out",
+        "to": "n2:in0"
+      },
+      {
+        "id": "w4",
+        "from": "n1:out",
+        "to": "n2:in1"
+      },
+      {
+        "id": "w5",
+        "from": "n1:out",
+        "to": "q:in"
+      },
+      {
+        "id": "w6",
+        "from": "n2:out",
+        "to": "qn:in"
+      }
+    ]
+  },
+  "run": {
+    "type": "truth_table",
+    "inputs": [
+      "s",
+      "r"
+    ],
+    "outputs": [
+      "q",
+      "qn"
+    ]
+  },
+  "expected": {
+    "rows": [
+      {
+        "in": {
+          "s": 0,
+          "r": 0
+        },
+        "out": {
+          "q": "X",
+          "qn": "X"
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "s": 0,
+          "r": 1
+        },
+        "out": {
+          "q": 0,
+          "qn": 1
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "s": 1,
+          "r": 0
+        },
+        "out": {
+          "q": 1,
+          "qn": 0
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "s": 1,
+          "r": 1
+        },
+        "out": {
+          "q": 0,
+          "qn": 0
+        },
+        "osc": false
+      }
+    ]
+  }
+}

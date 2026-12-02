@@ -1,0 +1,185 @@
+{
+  "name": "nand-latch-sequence",
+  "description": "Active-low NAND latch, forbidden release oscillates",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "NAND latch"
+    },
+    "nodes": [
+      {
+        "id": "sn",
+        "type": "INPUT",
+        "label": "SN",
+        "props": {
+          "value": 1
+        }
+      },
+      {
+        "id": "rn",
+        "type": "INPUT",
+        "label": "RN",
+        "props": {
+          "value": 1
+        }
+      },
+      {
+        "id": "n1",
+        "type": "NAND",
+        "props": {}
+      },
+      {
+        "id": "n2",
+        "type": "NAND",
+        "props": {}
+      },
+      {
+        "id": "q",
+        "type": "OUTPUT",
+        "label": "Q"
+      },
+      {
+        "id": "qn",
+        "type": "OUTPUT",
+        "label": "QN"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "sn:out",
+        "to": "n1:in0"
+      },
+      {
+        "id": "w2",
+        "from": "n2:out",
+        "to": "n1:in1"
+      },
+      {
+        "id": "w3",
+        "from": "rn:out",
+        "to": "n2:in0"
+      },
+      {
+        "id": "w4",
+        "from": "n1:out",
+        "to": "n2:in1"
+      },
+      {
+        "id": "w5",
+        "from": "n1:out",
+        "to": "q:in"
+      },
+      {
+        "id": "w6",
+        "from": "n2:out",
+        "to": "qn:in"
+      }
+    ]
+  },
+  "run": {
+    "type": "sequence",
+    "clock": null,
+    "outputs": [
+      "q",
+      "qn"
+    ],
+    "steps": [
+      {
+        "set": {},
+        "clock": null
+      },
+      {
+        "set": {
+          "sn": 0
+        },
+        "clock": null
+      },
+      {
+        "set": {
+          "sn": 1
+        },
+        "clock": null
+      },
+      {
+        "set": {
+          "rn": 0
+        },
+        "clock": null
+      },
+      {
+        "set": {
+          "rn": 1
+        },
+        "clock": null
+      },
+      {
+        "set": {
+          "sn": 0,
+          "rn": 0
+        },
+        "clock": null
+      },
+      {
+        "set": {
+          "sn": 1,
+          "rn": 1
+        },
+        "clock": null
+      }
+    ]
+  },
+  "expected": {
+    "steps": [
+      {
+        "out": {
+          "q": "X",
+          "qn": "X"
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "q": 1,
+          "qn": 0
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "q": 1,
+          "qn": 0
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "q": 0,
+          "qn": 1
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "q": 0,
+          "qn": 1
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "q": 1,
+          "qn": 1
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "q": "X",
+          "qn": "X"
+        },
+        "osc": true
+      }
+    ]
+  }
+}

@@ -1,0 +1,159 @@
+{
+  "name": "de-morgan",
+  "description": "NAND equals OR of inverted inputs",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "De Morgan"
+    },
+    "nodes": [
+      {
+        "id": "a",
+        "type": "INPUT",
+        "label": "A",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "b",
+        "type": "INPUT",
+        "label": "B",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "n",
+        "type": "NAND",
+        "props": {}
+      },
+      {
+        "id": "na",
+        "type": "NOT",
+        "props": {}
+      },
+      {
+        "id": "nb",
+        "type": "NOT",
+        "props": {}
+      },
+      {
+        "id": "o",
+        "type": "OR",
+        "props": {}
+      },
+      {
+        "id": "y1",
+        "type": "OUTPUT",
+        "label": "Y1"
+      },
+      {
+        "id": "y2",
+        "type": "OUTPUT",
+        "label": "Y2"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "a:out",
+        "to": "n:in0"
+      },
+      {
+        "id": "w2",
+        "from": "b:out",
+        "to": "n:in1"
+      },
+      {
+        "id": "w3",
+        "from": "n:out",
+        "to": "y1:in"
+      },
+      {
+        "id": "w4",
+        "from": "a:out",
+        "to": "na:in0"
+      },
+      {
+        "id": "w5",
+        "from": "b:out",
+        "to": "nb:in0"
+      },
+      {
+        "id": "w6",
+        "from": "na:out",
+        "to": "o:in0"
+      },
+      {
+        "id": "w7",
+        "from": "nb:out",
+        "to": "o:in1"
+      },
+      {
+        "id": "w8",
+        "from": "o:out",
+        "to": "y2:in"
+      }
+    ]
+  },
+  "run": {
+    "type": "truth_table",
+    "inputs": [
+      "a",
+      "b"
+    ],
+    "outputs": [
+      "y1",
+      "y2"
+    ]
+  },
+  "expected": {
+    "rows": [
+      {
+        "in": {
+          "a": 0,
+          "b": 0
+        },
+        "out": {
+          "y1": 1,
+          "y2": 1
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 0,
+          "b": 1
+        },
+        "out": {
+          "y1": 1,
+          "y2": 1
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 1,
+          "b": 0
+        },
+        "out": {
+          "y1": 1,
+          "y2": 1
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 1,
+          "b": 1
+        },
+        "out": {
+          "y1": 0,
+          "y2": 0
+        },
+        "osc": false
+      }
+    ]
+  }
+}

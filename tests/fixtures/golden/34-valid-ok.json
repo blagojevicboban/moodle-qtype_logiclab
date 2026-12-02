@@ -1,0 +1,38 @@
+{
+  "name": "valid-ok",
+  "description": "A valid circuit passes validation",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "Valid"
+    },
+    "nodes": [
+      {
+        "id": "a",
+        "type": "INPUT",
+        "label": "A",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "y",
+        "type": "OUTPUT",
+        "label": "Y"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "a:out",
+        "to": "y:in"
+      }
+    ]
+  },
+  "run": {
+    "type": "validate"
+  },
+  "expected": {
+    "valid": true
+  }
+}

@@ -1,0 +1,96 @@
+{
+  "name": "not-buffer",
+  "description": "NOT and BUFFER",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "Not and buffer"
+    },
+    "nodes": [
+      {
+        "id": "a",
+        "type": "INPUT",
+        "label": "A",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "n",
+        "type": "NOT",
+        "props": {}
+      },
+      {
+        "id": "b",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "o_not",
+        "type": "OUTPUT",
+        "label": "O_NOT"
+      },
+      {
+        "id": "o_buf",
+        "type": "OUTPUT",
+        "label": "O_BUF"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "a:out",
+        "to": "n:in0"
+      },
+      {
+        "id": "w2",
+        "from": "a:out",
+        "to": "b:in0"
+      },
+      {
+        "id": "w3",
+        "from": "n:out",
+        "to": "o_not:in"
+      },
+      {
+        "id": "w4",
+        "from": "b:out",
+        "to": "o_buf:in"
+      }
+    ]
+  },
+  "run": {
+    "type": "truth_table",
+    "inputs": [
+      "a"
+    ],
+    "outputs": [
+      "o_not",
+      "o_buf"
+    ]
+  },
+  "expected": {
+    "rows": [
+      {
+        "in": {
+          "a": 0
+        },
+        "out": {
+          "o_not": 1,
+          "o_buf": 0
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 1
+        },
+        "out": {
+          "o_not": 0,
+          "o_buf": 1
+        },
+        "osc": false
+      }
+    ]
+  }
+}

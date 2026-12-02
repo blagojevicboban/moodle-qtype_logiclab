@@ -1,0 +1,69 @@
+{
+  "name": "ff-unknown-clock",
+  "description": "Unconnected CLK never triggers an edge",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "Open CLK"
+    },
+    "nodes": [
+      {
+        "id": "d",
+        "type": "INPUT",
+        "label": "D",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "ff",
+        "type": "D_FF",
+        "props": {
+          "init": 0
+        }
+      },
+      {
+        "id": "q",
+        "type": "OUTPUT",
+        "label": "Q"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "d:out",
+        "to": "ff:D"
+      },
+      {
+        "id": "w2",
+        "from": "ff:Q",
+        "to": "q:in"
+      }
+    ]
+  },
+  "run": {
+    "type": "sequence",
+    "clock": null,
+    "outputs": [
+      "q"
+    ],
+    "steps": [
+      {
+        "set": {
+          "d": 1
+        },
+        "clock": null
+      }
+    ]
+  },
+  "expected": {
+    "steps": [
+      {
+        "out": {
+          "q": 0
+        },
+        "osc": false
+      }
+    ]
+  }
+}

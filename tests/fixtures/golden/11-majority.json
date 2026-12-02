@@ -1,0 +1,218 @@
+{
+  "name": "majority",
+  "description": "3-input majority voter",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "Majority"
+    },
+    "nodes": [
+      {
+        "id": "a",
+        "type": "INPUT",
+        "label": "A",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "b",
+        "type": "INPUT",
+        "label": "B",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "c",
+        "type": "INPUT",
+        "label": "C",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "ab",
+        "type": "AND",
+        "props": {}
+      },
+      {
+        "id": "bc",
+        "type": "AND",
+        "props": {}
+      },
+      {
+        "id": "ac",
+        "type": "AND",
+        "props": {}
+      },
+      {
+        "id": "m",
+        "type": "OR",
+        "props": {
+          "inputs": 3
+        }
+      },
+      {
+        "id": "y",
+        "type": "OUTPUT",
+        "label": "Y"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "a:out",
+        "to": "ab:in0"
+      },
+      {
+        "id": "w2",
+        "from": "b:out",
+        "to": "ab:in1"
+      },
+      {
+        "id": "w3",
+        "from": "b:out",
+        "to": "bc:in0"
+      },
+      {
+        "id": "w4",
+        "from": "c:out",
+        "to": "bc:in1"
+      },
+      {
+        "id": "w5",
+        "from": "a:out",
+        "to": "ac:in0"
+      },
+      {
+        "id": "w6",
+        "from": "c:out",
+        "to": "ac:in1"
+      },
+      {
+        "id": "w7",
+        "from": "ab:out",
+        "to": "m:in0"
+      },
+      {
+        "id": "w8",
+        "from": "bc:out",
+        "to": "m:in1"
+      },
+      {
+        "id": "w9",
+        "from": "ac:out",
+        "to": "m:in2"
+      },
+      {
+        "id": "w10",
+        "from": "m:out",
+        "to": "y:in"
+      }
+    ]
+  },
+  "run": {
+    "type": "truth_table",
+    "inputs": [
+      "a",
+      "b",
+      "c"
+    ],
+    "outputs": [
+      "y"
+    ]
+  },
+  "expected": {
+    "rows": [
+      {
+        "in": {
+          "a": 0,
+          "b": 0,
+          "c": 0
+        },
+        "out": {
+          "y": 0
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 0,
+          "b": 0,
+          "c": 1
+        },
+        "out": {
+          "y": 0
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 0,
+          "b": 1,
+          "c": 0
+        },
+        "out": {
+          "y": 0
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 0,
+          "b": 1,
+          "c": 1
+        },
+        "out": {
+          "y": 1
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 1,
+          "b": 0,
+          "c": 0
+        },
+        "out": {
+          "y": 0
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 1,
+          "b": 0,
+          "c": 1
+        },
+        "out": {
+          "y": 1
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 1,
+          "b": 1,
+          "c": 0
+        },
+        "out": {
+          "y": 1
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 1,
+          "b": 1,
+          "c": 1
+        },
+        "out": {
+          "y": 1
+        },
+        "osc": false
+      }
+    ]
+  }
+}

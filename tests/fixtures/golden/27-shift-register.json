@@ -1,0 +1,159 @@
+{
+  "name": "shift-register",
+  "description": "All flip-flops sample the previous delta: one place per edge",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "Shift register"
+    },
+    "nodes": [
+      {
+        "id": "in",
+        "type": "INPUT",
+        "label": "IN",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "clk",
+        "type": "INPUT",
+        "label": "CLK",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "f0",
+        "type": "D_FF",
+        "props": {
+          "init": 0
+        }
+      },
+      {
+        "id": "f1",
+        "type": "D_FF",
+        "props": {
+          "init": 0
+        }
+      },
+      {
+        "id": "q0",
+        "type": "OUTPUT",
+        "label": "Q0"
+      },
+      {
+        "id": "q1",
+        "type": "OUTPUT",
+        "label": "Q1"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "in:out",
+        "to": "f0:D"
+      },
+      {
+        "id": "w2",
+        "from": "clk:out",
+        "to": "f0:CLK"
+      },
+      {
+        "id": "w3",
+        "from": "f0:Q",
+        "to": "f1:D"
+      },
+      {
+        "id": "w4",
+        "from": "clk:out",
+        "to": "f1:CLK"
+      },
+      {
+        "id": "w5",
+        "from": "f0:Q",
+        "to": "q0:in"
+      },
+      {
+        "id": "w6",
+        "from": "f1:Q",
+        "to": "q1:in"
+      }
+    ]
+  },
+  "run": {
+    "type": "sequence",
+    "clock": "clk",
+    "outputs": [
+      "q0",
+      "q1"
+    ],
+    "steps": [
+      {
+        "set": {
+          "in": 1
+        },
+        "clock": "pulse"
+      },
+      {
+        "set": {
+          "in": 0
+        },
+        "clock": "pulse"
+      },
+      {
+        "set": {},
+        "clock": "pulse"
+      },
+      {
+        "set": {
+          "in": 1
+        },
+        "clock": "pulse"
+      },
+      {
+        "set": {},
+        "clock": "pulse"
+      }
+    ]
+  },
+  "expected": {
+    "steps": [
+      {
+        "out": {
+          "q0": 1,
+          "q1": 0
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "q0": 0,
+          "q1": 1
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "q0": 0,
+          "q1": 0
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "q0": 1,
+          "q1": 0
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "q0": 1,
+          "q1": 1
+        },
+        "osc": false
+      }
+    ]
+  }
+}

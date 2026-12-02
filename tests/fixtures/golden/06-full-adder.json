@@ -1,0 +1,245 @@
+{
+  "name": "full-adder",
+  "description": "Full adder from gates, 8 rows",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "Full adder"
+    },
+    "nodes": [
+      {
+        "id": "a",
+        "type": "INPUT",
+        "label": "A",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "b",
+        "type": "INPUT",
+        "label": "B",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "cin",
+        "type": "INPUT",
+        "label": "CIN",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "x1",
+        "type": "XOR",
+        "props": {}
+      },
+      {
+        "id": "x2",
+        "type": "XOR",
+        "props": {}
+      },
+      {
+        "id": "a1",
+        "type": "AND",
+        "props": {}
+      },
+      {
+        "id": "a2",
+        "type": "AND",
+        "props": {}
+      },
+      {
+        "id": "o1",
+        "type": "OR",
+        "props": {}
+      },
+      {
+        "id": "s",
+        "type": "OUTPUT",
+        "label": "S"
+      },
+      {
+        "id": "cout",
+        "type": "OUTPUT",
+        "label": "COUT"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "a:out",
+        "to": "x1:in0"
+      },
+      {
+        "id": "w2",
+        "from": "b:out",
+        "to": "x1:in1"
+      },
+      {
+        "id": "w3",
+        "from": "x1:out",
+        "to": "x2:in0"
+      },
+      {
+        "id": "w4",
+        "from": "cin:out",
+        "to": "x2:in1"
+      },
+      {
+        "id": "w5",
+        "from": "a:out",
+        "to": "a1:in0"
+      },
+      {
+        "id": "w6",
+        "from": "b:out",
+        "to": "a1:in1"
+      },
+      {
+        "id": "w7",
+        "from": "x1:out",
+        "to": "a2:in0"
+      },
+      {
+        "id": "w8",
+        "from": "cin:out",
+        "to": "a2:in1"
+      },
+      {
+        "id": "w9",
+        "from": "a1:out",
+        "to": "o1:in0"
+      },
+      {
+        "id": "w10",
+        "from": "a2:out",
+        "to": "o1:in1"
+      },
+      {
+        "id": "w11",
+        "from": "x2:out",
+        "to": "s:in"
+      },
+      {
+        "id": "w12",
+        "from": "o1:out",
+        "to": "cout:in"
+      }
+    ]
+  },
+  "run": {
+    "type": "truth_table",
+    "inputs": [
+      "a",
+      "b",
+      "cin"
+    ],
+    "outputs": [
+      "s",
+      "cout"
+    ]
+  },
+  "expected": {
+    "rows": [
+      {
+        "in": {
+          "a": 0,
+          "b": 0,
+          "cin": 0
+        },
+        "out": {
+          "s": 0,
+          "cout": 0
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 0,
+          "b": 0,
+          "cin": 1
+        },
+        "out": {
+          "s": 1,
+          "cout": 0
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 0,
+          "b": 1,
+          "cin": 0
+        },
+        "out": {
+          "s": 1,
+          "cout": 0
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 0,
+          "b": 1,
+          "cin": 1
+        },
+        "out": {
+          "s": 0,
+          "cout": 1
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 1,
+          "b": 0,
+          "cin": 0
+        },
+        "out": {
+          "s": 1,
+          "cout": 0
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 1,
+          "b": 0,
+          "cin": 1
+        },
+        "out": {
+          "s": 0,
+          "cout": 1
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 1,
+          "b": 1,
+          "cin": 0
+        },
+        "out": {
+          "s": 0,
+          "cout": 1
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 1,
+          "b": 1,
+          "cin": 1
+        },
+        "out": {
+          "s": 1,
+          "cout": 1
+        },
+        "osc": false
+      }
+    ]
+  }
+}

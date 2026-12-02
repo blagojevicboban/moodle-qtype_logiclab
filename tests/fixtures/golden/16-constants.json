@@ -1,0 +1,170 @@
+{
+  "name": "constants",
+  "description": "CONST_0 and CONST_1 as gate inputs",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "Constants"
+    },
+    "nodes": [
+      {
+        "id": "a",
+        "type": "INPUT",
+        "label": "A",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "k0",
+        "type": "CONST_0"
+      },
+      {
+        "id": "k1",
+        "type": "CONST_1"
+      },
+      {
+        "id": "g1",
+        "type": "AND",
+        "props": {}
+      },
+      {
+        "id": "g2",
+        "type": "AND",
+        "props": {}
+      },
+      {
+        "id": "g3",
+        "type": "OR",
+        "props": {}
+      },
+      {
+        "id": "g4",
+        "type": "OR",
+        "props": {}
+      },
+      {
+        "id": "o1",
+        "type": "OUTPUT",
+        "label": "O1"
+      },
+      {
+        "id": "o2",
+        "type": "OUTPUT",
+        "label": "O2"
+      },
+      {
+        "id": "o3",
+        "type": "OUTPUT",
+        "label": "O3"
+      },
+      {
+        "id": "o4",
+        "type": "OUTPUT",
+        "label": "O4"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "a:out",
+        "to": "g1:in0"
+      },
+      {
+        "id": "w2",
+        "from": "k1:out",
+        "to": "g1:in1"
+      },
+      {
+        "id": "w3",
+        "from": "a:out",
+        "to": "g2:in0"
+      },
+      {
+        "id": "w4",
+        "from": "k0:out",
+        "to": "g2:in1"
+      },
+      {
+        "id": "w5",
+        "from": "a:out",
+        "to": "g3:in0"
+      },
+      {
+        "id": "w6",
+        "from": "k0:out",
+        "to": "g3:in1"
+      },
+      {
+        "id": "w7",
+        "from": "a:out",
+        "to": "g4:in0"
+      },
+      {
+        "id": "w8",
+        "from": "k1:out",
+        "to": "g4:in1"
+      },
+      {
+        "id": "w9",
+        "from": "g1:out",
+        "to": "o1:in"
+      },
+      {
+        "id": "w10",
+        "from": "g2:out",
+        "to": "o2:in"
+      },
+      {
+        "id": "w11",
+        "from": "g3:out",
+        "to": "o3:in"
+      },
+      {
+        "id": "w12",
+        "from": "g4:out",
+        "to": "o4:in"
+      }
+    ]
+  },
+  "run": {
+    "type": "truth_table",
+    "inputs": [
+      "a"
+    ],
+    "outputs": [
+      "o1",
+      "o2",
+      "o3",
+      "o4"
+    ]
+  },
+  "expected": {
+    "rows": [
+      {
+        "in": {
+          "a": 0
+        },
+        "out": {
+          "o1": 0,
+          "o2": 0,
+          "o3": 0,
+          "o4": 1
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 1
+        },
+        "out": {
+          "o1": 1,
+          "o2": 0,
+          "o3": 1,
+          "o4": 1
+        },
+        "osc": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,1263 @@
+{
+  "name": "buffer-chain-120",
+  "description": "Settles in 120 deltas: delta limit is max(100, nodes + 2), so no false oscillation",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "Chain"
+    },
+    "nodes": [
+      {
+        "id": "a",
+        "type": "INPUT",
+        "label": "A",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "b1",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b2",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b3",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b4",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b5",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b6",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b7",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b8",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b9",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b10",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b11",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b12",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b13",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b14",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b15",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b16",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b17",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b18",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b19",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b20",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b21",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b22",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b23",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b24",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b25",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b26",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b27",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b28",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b29",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b30",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b31",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b32",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b33",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b34",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b35",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b36",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b37",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b38",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b39",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b40",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b41",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b42",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b43",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b44",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b45",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b46",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b47",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b48",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b49",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b50",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b51",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b52",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b53",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b54",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b55",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b56",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b57",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b58",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b59",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b60",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b61",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b62",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b63",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b64",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b65",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b66",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b67",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b68",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b69",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b70",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b71",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b72",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b73",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b74",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b75",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b76",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b77",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b78",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b79",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b80",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b81",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b82",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b83",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b84",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b85",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b86",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b87",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b88",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b89",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b90",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b91",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b92",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b93",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b94",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b95",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b96",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b97",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b98",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b99",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b100",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b101",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b102",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b103",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b104",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b105",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b106",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b107",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b108",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b109",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b110",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b111",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b112",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b113",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b114",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b115",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b116",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b117",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b118",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b119",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "b120",
+        "type": "BUFFER",
+        "props": {}
+      },
+      {
+        "id": "o",
+        "type": "OUTPUT",
+        "label": "O"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "a:out",
+        "to": "b1:in0"
+      },
+      {
+        "id": "w2",
+        "from": "b1:out",
+        "to": "b2:in0"
+      },
+      {
+        "id": "w3",
+        "from": "b2:out",
+        "to": "b3:in0"
+      },
+      {
+        "id": "w4",
+        "from": "b3:out",
+        "to": "b4:in0"
+      },
+      {
+        "id": "w5",
+        "from": "b4:out",
+        "to": "b5:in0"
+      },
+      {
+        "id": "w6",
+        "from": "b5:out",
+        "to": "b6:in0"
+      },
+      {
+        "id": "w7",
+        "from": "b6:out",
+        "to": "b7:in0"
+      },
+      {
+        "id": "w8",
+        "from": "b7:out",
+        "to": "b8:in0"
+      },
+      {
+        "id": "w9",
+        "from": "b8:out",
+        "to": "b9:in0"
+      },
+      {
+        "id": "w10",
+        "from": "b9:out",
+        "to": "b10:in0"
+      },
+      {
+        "id": "w11",
+        "from": "b10:out",
+        "to": "b11:in0"
+      },
+      {
+        "id": "w12",
+        "from": "b11:out",
+        "to": "b12:in0"
+      },
+      {
+        "id": "w13",
+        "from": "b12:out",
+        "to": "b13:in0"
+      },
+      {
+        "id": "w14",
+        "from": "b13:out",
+        "to": "b14:in0"
+      },
+      {
+        "id": "w15",
+        "from": "b14:out",
+        "to": "b15:in0"
+      },
+      {
+        "id": "w16",
+        "from": "b15:out",
+        "to": "b16:in0"
+      },
+      {
+        "id": "w17",
+        "from": "b16:out",
+        "to": "b17:in0"
+      },
+      {
+        "id": "w18",
+        "from": "b17:out",
+        "to": "b18:in0"
+      },
+      {
+        "id": "w19",
+        "from": "b18:out",
+        "to": "b19:in0"
+      },
+      {
+        "id": "w20",
+        "from": "b19:out",
+        "to": "b20:in0"
+      },
+      {
+        "id": "w21",
+        "from": "b20:out",
+        "to": "b21:in0"
+      },
+      {
+        "id": "w22",
+        "from": "b21:out",
+        "to": "b22:in0"
+      },
+      {
+        "id": "w23",
+        "from": "b22:out",
+        "to": "b23:in0"
+      },
+      {
+        "id": "w24",
+        "from": "b23:out",
+        "to": "b24:in0"
+      },
+      {
+        "id": "w25",
+        "from": "b24:out",
+        "to": "b25:in0"
+      },
+      {
+        "id": "w26",
+        "from": "b25:out",
+        "to": "b26:in0"
+      },
+      {
+        "id": "w27",
+        "from": "b26:out",
+        "to": "b27:in0"
+      },
+      {
+        "id": "w28",
+        "from": "b27:out",
+        "to": "b28:in0"
+      },
+      {
+        "id": "w29",
+        "from": "b28:out",
+        "to": "b29:in0"
+      },
+      {
+        "id": "w30",
+        "from": "b29:out",
+        "to": "b30:in0"
+      },
+      {
+        "id": "w31",
+        "from": "b30:out",
+        "to": "b31:in0"
+      },
+      {
+        "id": "w32",
+        "from": "b31:out",
+        "to": "b32:in0"
+      },
+      {
+        "id": "w33",
+        "from": "b32:out",
+        "to": "b33:in0"
+      },
+      {
+        "id": "w34",
+        "from": "b33:out",
+        "to": "b34:in0"
+      },
+      {
+        "id": "w35",
+        "from": "b34:out",
+        "to": "b35:in0"
+      },
+      {
+        "id": "w36",
+        "from": "b35:out",
+        "to": "b36:in0"
+      },
+      {
+        "id": "w37",
+        "from": "b36:out",
+        "to": "b37:in0"
+      },
+      {
+        "id": "w38",
+        "from": "b37:out",
+        "to": "b38:in0"
+      },
+      {
+        "id": "w39",
+        "from": "b38:out",
+        "to": "b39:in0"
+      },
+      {
+        "id": "w40",
+        "from": "b39:out",
+        "to": "b40:in0"
+      },
+      {
+        "id": "w41",
+        "from": "b40:out",
+        "to": "b41:in0"
+      },
+      {
+        "id": "w42",
+        "from": "b41:out",
+        "to": "b42:in0"
+      },
+      {
+        "id": "w43",
+        "from": "b42:out",
+        "to": "b43:in0"
+      },
+      {
+        "id": "w44",
+        "from": "b43:out",
+        "to": "b44:in0"
+      },
+      {
+        "id": "w45",
+        "from": "b44:out",
+        "to": "b45:in0"
+      },
+      {
+        "id": "w46",
+        "from": "b45:out",
+        "to": "b46:in0"
+      },
+      {
+        "id": "w47",
+        "from": "b46:out",
+        "to": "b47:in0"
+      },
+      {
+        "id": "w48",
+        "from": "b47:out",
+        "to": "b48:in0"
+      },
+      {
+        "id": "w49",
+        "from": "b48:out",
+        "to": "b49:in0"
+      },
+      {
+        "id": "w50",
+        "from": "b49:out",
+        "to": "b50:in0"
+      },
+      {
+        "id": "w51",
+        "from": "b50:out",
+        "to": "b51:in0"
+      },
+      {
+        "id": "w52",
+        "from": "b51:out",
+        "to": "b52:in0"
+      },
+      {
+        "id": "w53",
+        "from": "b52:out",
+        "to": "b53:in0"
+      },
+      {
+        "id": "w54",
+        "from": "b53:out",
+        "to": "b54:in0"
+      },
+      {
+        "id": "w55",
+        "from": "b54:out",
+        "to": "b55:in0"
+      },
+      {
+        "id": "w56",
+        "from": "b55:out",
+        "to": "b56:in0"
+      },
+      {
+        "id": "w57",
+        "from": "b56:out",
+        "to": "b57:in0"
+      },
+      {
+        "id": "w58",
+        "from": "b57:out",
+        "to": "b58:in0"
+      },
+      {
+        "id": "w59",
+        "from": "b58:out",
+        "to": "b59:in0"
+      },
+      {
+        "id": "w60",
+        "from": "b59:out",
+        "to": "b60:in0"
+      },
+      {
+        "id": "w61",
+        "from": "b60:out",
+        "to": "b61:in0"
+      },
+      {
+        "id": "w62",
+        "from": "b61:out",
+        "to": "b62:in0"
+      },
+      {
+        "id": "w63",
+        "from": "b62:out",
+        "to": "b63:in0"
+      },
+      {
+        "id": "w64",
+        "from": "b63:out",
+        "to": "b64:in0"
+      },
+      {
+        "id": "w65",
+        "from": "b64:out",
+        "to": "b65:in0"
+      },
+      {
+        "id": "w66",
+        "from": "b65:out",
+        "to": "b66:in0"
+      },
+      {
+        "id": "w67",
+        "from": "b66:out",
+        "to": "b67:in0"
+      },
+      {
+        "id": "w68",
+        "from": "b67:out",
+        "to": "b68:in0"
+      },
+      {
+        "id": "w69",
+        "from": "b68:out",
+        "to": "b69:in0"
+      },
+      {
+        "id": "w70",
+        "from": "b69:out",
+        "to": "b70:in0"
+      },
+      {
+        "id": "w71",
+        "from": "b70:out",
+        "to": "b71:in0"
+      },
+      {
+        "id": "w72",
+        "from": "b71:out",
+        "to": "b72:in0"
+      },
+      {
+        "id": "w73",
+        "from": "b72:out",
+        "to": "b73:in0"
+      },
+      {
+        "id": "w74",
+        "from": "b73:out",
+        "to": "b74:in0"
+      },
+      {
+        "id": "w75",
+        "from": "b74:out",
+        "to": "b75:in0"
+      },
+      {
+        "id": "w76",
+        "from": "b75:out",
+        "to": "b76:in0"
+      },
+      {
+        "id": "w77",
+        "from": "b76:out",
+        "to": "b77:in0"
+      },
+      {
+        "id": "w78",
+        "from": "b77:out",
+        "to": "b78:in0"
+      },
+      {
+        "id": "w79",
+        "from": "b78:out",
+        "to": "b79:in0"
+      },
+      {
+        "id": "w80",
+        "from": "b79:out",
+        "to": "b80:in0"
+      },
+      {
+        "id": "w81",
+        "from": "b80:out",
+        "to": "b81:in0"
+      },
+      {
+        "id": "w82",
+        "from": "b81:out",
+        "to": "b82:in0"
+      },
+      {
+        "id": "w83",
+        "from": "b82:out",
+        "to": "b83:in0"
+      },
+      {
+        "id": "w84",
+        "from": "b83:out",
+        "to": "b84:in0"
+      },
+      {
+        "id": "w85",
+        "from": "b84:out",
+        "to": "b85:in0"
+      },
+      {
+        "id": "w86",
+        "from": "b85:out",
+        "to": "b86:in0"
+      },
+      {
+        "id": "w87",
+        "from": "b86:out",
+        "to": "b87:in0"
+      },
+      {
+        "id": "w88",
+        "from": "b87:out",
+        "to": "b88:in0"
+      },
+      {
+        "id": "w89",
+        "from": "b88:out",
+        "to": "b89:in0"
+      },
+      {
+        "id": "w90",
+        "from": "b89:out",
+        "to": "b90:in0"
+      },
+      {
+        "id": "w91",
+        "from": "b90:out",
+        "to": "b91:in0"
+      },
+      {
+        "id": "w92",
+        "from": "b91:out",
+        "to": "b92:in0"
+      },
+      {
+        "id": "w93",
+        "from": "b92:out",
+        "to": "b93:in0"
+      },
+      {
+        "id": "w94",
+        "from": "b93:out",
+        "to": "b94:in0"
+      },
+      {
+        "id": "w95",
+        "from": "b94:out",
+        "to": "b95:in0"
+      },
+      {
+        "id": "w96",
+        "from": "b95:out",
+        "to": "b96:in0"
+      },
+      {
+        "id": "w97",
+        "from": "b96:out",
+        "to": "b97:in0"
+      },
+      {
+        "id": "w98",
+        "from": "b97:out",
+        "to": "b98:in0"
+      },
+      {
+        "id": "w99",
+        "from": "b98:out",
+        "to": "b99:in0"
+      },
+      {
+        "id": "w100",
+        "from": "b99:out",
+        "to": "b100:in0"
+      },
+      {
+        "id": "w101",
+        "from": "b100:out",
+        "to": "b101:in0"
+      },
+      {
+        "id": "w102",
+        "from": "b101:out",
+        "to": "b102:in0"
+      },
+      {
+        "id": "w103",
+        "from": "b102:out",
+        "to": "b103:in0"
+      },
+      {
+        "id": "w104",
+        "from": "b103:out",
+        "to": "b104:in0"
+      },
+      {
+        "id": "w105",
+        "from": "b104:out",
+        "to": "b105:in0"
+      },
+      {
+        "id": "w106",
+        "from": "b105:out",
+        "to": "b106:in0"
+      },
+      {
+        "id": "w107",
+        "from": "b106:out",
+        "to": "b107:in0"
+      },
+      {
+        "id": "w108",
+        "from": "b107:out",
+        "to": "b108:in0"
+      },
+      {
+        "id": "w109",
+        "from": "b108:out",
+        "to": "b109:in0"
+      },
+      {
+        "id": "w110",
+        "from": "b109:out",
+        "to": "b110:in0"
+      },
+      {
+        "id": "w111",
+        "from": "b110:out",
+        "to": "b111:in0"
+      },
+      {
+        "id": "w112",
+        "from": "b111:out",
+        "to": "b112:in0"
+      },
+      {
+        "id": "w113",
+        "from": "b112:out",
+        "to": "b113:in0"
+      },
+      {
+        "id": "w114",
+        "from": "b113:out",
+        "to": "b114:in0"
+      },
+      {
+        "id": "w115",
+        "from": "b114:out",
+        "to": "b115:in0"
+      },
+      {
+        "id": "w116",
+        "from": "b115:out",
+        "to": "b116:in0"
+      },
+      {
+        "id": "w117",
+        "from": "b116:out",
+        "to": "b117:in0"
+      },
+      {
+        "id": "w118",
+        "from": "b117:out",
+        "to": "b118:in0"
+      },
+      {
+        "id": "w119",
+        "from": "b118:out",
+        "to": "b119:in0"
+      },
+      {
+        "id": "w120",
+        "from": "b119:out",
+        "to": "b120:in0"
+      },
+      {
+        "id": "w121",
+        "from": "b120:out",
+        "to": "o:in"
+      }
+    ]
+  },
+  "run": {
+    "type": "truth_table",
+    "inputs": [
+      "a"
+    ],
+    "outputs": [
+      "o"
+    ]
+  },
+  "expected": {
+    "rows": [
+      {
+        "in": {
+          "a": 0
+        },
+        "out": {
+          "o": 0
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 1
+        },
+        "out": {
+          "o": 1
+        },
+        "osc": false
+      }
+    ]
+  }
+}

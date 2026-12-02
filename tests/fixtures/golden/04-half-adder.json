@@ -1,0 +1,139 @@
+{
+  "name": "half-adder",
+  "description": "Half adder S and C",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "Half adder"
+    },
+    "nodes": [
+      {
+        "id": "a",
+        "type": "INPUT",
+        "label": "A",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "b",
+        "type": "INPUT",
+        "label": "B",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "x",
+        "type": "XOR",
+        "props": {}
+      },
+      {
+        "id": "c",
+        "type": "AND",
+        "props": {}
+      },
+      {
+        "id": "s",
+        "type": "OUTPUT",
+        "label": "S"
+      },
+      {
+        "id": "cout",
+        "type": "OUTPUT",
+        "label": "COUT"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "a:out",
+        "to": "x:in0"
+      },
+      {
+        "id": "w2",
+        "from": "b:out",
+        "to": "x:in1"
+      },
+      {
+        "id": "w3",
+        "from": "a:out",
+        "to": "c:in0"
+      },
+      {
+        "id": "w4",
+        "from": "b:out",
+        "to": "c:in1"
+      },
+      {
+        "id": "w5",
+        "from": "x:out",
+        "to": "s:in"
+      },
+      {
+        "id": "w6",
+        "from": "c:out",
+        "to": "cout:in"
+      }
+    ]
+  },
+  "run": {
+    "type": "truth_table",
+    "inputs": [
+      "a",
+      "b"
+    ],
+    "outputs": [
+      "s",
+      "cout"
+    ]
+  },
+  "expected": {
+    "rows": [
+      {
+        "in": {
+          "a": 0,
+          "b": 0
+        },
+        "out": {
+          "s": 0,
+          "cout": 0
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 0,
+          "b": 1
+        },
+        "out": {
+          "s": 1,
+          "cout": 0
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 1,
+          "b": 0
+        },
+        "out": {
+          "s": 1,
+          "cout": 0
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 1,
+          "b": 1
+        },
+        "out": {
+          "s": 0,
+          "cout": 1
+        },
+        "osc": false
+      }
+    ]
+  }
+}

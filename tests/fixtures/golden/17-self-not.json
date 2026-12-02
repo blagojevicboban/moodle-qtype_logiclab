@@ -1,0 +1,52 @@
+{
+  "name": "self-not",
+  "description": "Feedback from X stays X: no oscillation",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "Self NOT"
+    },
+    "nodes": [
+      {
+        "id": "n",
+        "type": "NOT",
+        "props": {}
+      },
+      {
+        "id": "o",
+        "type": "OUTPUT",
+        "label": "O"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "n:out",
+        "to": "n:in0"
+      },
+      {
+        "id": "w2",
+        "from": "n:out",
+        "to": "o:in"
+      }
+    ]
+  },
+  "run": {
+    "type": "truth_table",
+    "inputs": [],
+    "outputs": [
+      "o"
+    ]
+  },
+  "expected": {
+    "rows": [
+      {
+        "in": {},
+        "out": {
+          "o": "X"
+        },
+        "osc": false
+      }
+    ]
+  }
+}

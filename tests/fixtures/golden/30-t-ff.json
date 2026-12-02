@@ -1,0 +1,128 @@
+{
+  "name": "t-ff",
+  "description": "Toggle flip-flop",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "T"
+    },
+    "nodes": [
+      {
+        "id": "t",
+        "type": "INPUT",
+        "label": "T",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "clk",
+        "type": "INPUT",
+        "label": "CLK",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "ff",
+        "type": "T_FF",
+        "props": {
+          "init": 0
+        }
+      },
+      {
+        "id": "q",
+        "type": "OUTPUT",
+        "label": "Q"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "t:out",
+        "to": "ff:T"
+      },
+      {
+        "id": "w2",
+        "from": "clk:out",
+        "to": "ff:CLK"
+      },
+      {
+        "id": "w3",
+        "from": "ff:Q",
+        "to": "q:in"
+      }
+    ]
+  },
+  "run": {
+    "type": "sequence",
+    "clock": "clk",
+    "outputs": [
+      "q"
+    ],
+    "steps": [
+      {
+        "set": {
+          "t": 1
+        },
+        "clock": "pulse"
+      },
+      {
+        "set": {},
+        "clock": "pulse"
+      },
+      {
+        "set": {
+          "t": 0
+        },
+        "clock": "pulse"
+      },
+      {
+        "set": {
+          "t": 1
+        },
+        "clock": "pulse"
+      },
+      {
+        "set": {
+          "t": 0
+        },
+        "clock": "pulse"
+      }
+    ]
+  },
+  "expected": {
+    "steps": [
+      {
+        "out": {
+          "q": 1
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "q": 0
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "q": 0
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "q": 1
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "q": 1
+        },
+        "osc": false
+      }
+    ]
+  }
+}

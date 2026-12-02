@@ -1,0 +1,145 @@
+{
+  "name": "jk-ff",
+  "description": "JK flip-flop: set, hold, reset, toggle",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "JK"
+    },
+    "nodes": [
+      {
+        "id": "j",
+        "type": "INPUT",
+        "label": "J",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "k",
+        "type": "INPUT",
+        "label": "K",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "clk",
+        "type": "INPUT",
+        "label": "CLK",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "ff",
+        "type": "JK_FF",
+        "props": {
+          "init": 0
+        }
+      },
+      {
+        "id": "q",
+        "type": "OUTPUT",
+        "label": "Q"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "j:out",
+        "to": "ff:J"
+      },
+      {
+        "id": "w2",
+        "from": "k:out",
+        "to": "ff:K"
+      },
+      {
+        "id": "w3",
+        "from": "clk:out",
+        "to": "ff:CLK"
+      },
+      {
+        "id": "w4",
+        "from": "ff:Q",
+        "to": "q:in"
+      }
+    ]
+  },
+  "run": {
+    "type": "sequence",
+    "clock": "clk",
+    "outputs": [
+      "q"
+    ],
+    "steps": [
+      {
+        "set": {
+          "j": 1,
+          "k": 0
+        },
+        "clock": "pulse"
+      },
+      {
+        "set": {
+          "j": 0,
+          "k": 0
+        },
+        "clock": "pulse"
+      },
+      {
+        "set": {
+          "j": 0,
+          "k": 1
+        },
+        "clock": "pulse"
+      },
+      {
+        "set": {
+          "j": 1,
+          "k": 1
+        },
+        "clock": "pulse"
+      },
+      {
+        "set": {},
+        "clock": "pulse"
+      }
+    ]
+  },
+  "expected": {
+    "steps": [
+      {
+        "out": {
+          "q": 1
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "q": 1
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "q": 0
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "q": 1
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "q": 0
+        },
+        "osc": false
+      }
+    ]
+  }
+}

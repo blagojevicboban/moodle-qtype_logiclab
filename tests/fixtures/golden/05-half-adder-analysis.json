@@ -1,0 +1,89 @@
+{
+  "name": "half-adder-analysis",
+  "description": "Two gates, depth 1",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "Half adder"
+    },
+    "nodes": [
+      {
+        "id": "a",
+        "type": "INPUT",
+        "label": "A",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "b",
+        "type": "INPUT",
+        "label": "B",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "x",
+        "type": "XOR",
+        "props": {}
+      },
+      {
+        "id": "c",
+        "type": "AND",
+        "props": {}
+      },
+      {
+        "id": "s",
+        "type": "OUTPUT",
+        "label": "S"
+      },
+      {
+        "id": "cout",
+        "type": "OUTPUT",
+        "label": "COUT"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "a:out",
+        "to": "x:in0"
+      },
+      {
+        "id": "w2",
+        "from": "b:out",
+        "to": "x:in1"
+      },
+      {
+        "id": "w3",
+        "from": "a:out",
+        "to": "c:in0"
+      },
+      {
+        "id": "w4",
+        "from": "b:out",
+        "to": "c:in1"
+      },
+      {
+        "id": "w5",
+        "from": "x:out",
+        "to": "s:in"
+      },
+      {
+        "id": "w6",
+        "from": "c:out",
+        "to": "cout:in"
+      }
+    ]
+  },
+  "run": {
+    "type": "analysis"
+  },
+  "expected": {
+    "valid": true,
+    "gates": 2,
+    "depth": 1,
+    "floating": []
+  }
+}

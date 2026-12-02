@@ -1,0 +1,100 @@
+{
+  "name": "d-ff-async-analysis",
+  "description": "Flip-flop counts as a gate; SET and RESET are optional pins",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "D flip-flop SET RESET"
+    },
+    "nodes": [
+      {
+        "id": "d",
+        "type": "INPUT",
+        "label": "D",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "clk",
+        "type": "INPUT",
+        "label": "CLK",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "set",
+        "type": "INPUT",
+        "label": "SET",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "reset",
+        "type": "INPUT",
+        "label": "RESET",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "ff",
+        "type": "D_FF",
+        "props": {}
+      },
+      {
+        "id": "q",
+        "type": "OUTPUT",
+        "label": "Q"
+      },
+      {
+        "id": "qn",
+        "type": "OUTPUT",
+        "label": "QN"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "d:out",
+        "to": "ff:D"
+      },
+      {
+        "id": "w2",
+        "from": "clk:out",
+        "to": "ff:CLK"
+      },
+      {
+        "id": "w3",
+        "from": "set:out",
+        "to": "ff:SET"
+      },
+      {
+        "id": "w4",
+        "from": "reset:out",
+        "to": "ff:RESET"
+      },
+      {
+        "id": "w5",
+        "from": "ff:Q",
+        "to": "q:in"
+      },
+      {
+        "id": "w6",
+        "from": "ff:QN",
+        "to": "qn:in"
+      }
+    ]
+  },
+  "run": {
+    "type": "analysis"
+  },
+  "expected": {
+    "valid": true,
+    "gates": 1,
+    "depth": 0,
+    "floating": []
+  }
+}

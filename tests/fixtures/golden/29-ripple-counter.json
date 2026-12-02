@@ -1,0 +1,145 @@
+{
+  "name": "ripple-counter",
+  "description": "2-bit ripple counter, second clock derived from QN of the first",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "Ripple counter"
+    },
+    "nodes": [
+      {
+        "id": "clk",
+        "type": "INPUT",
+        "label": "CLK",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "f0",
+        "type": "D_FF",
+        "props": {
+          "init": 0
+        }
+      },
+      {
+        "id": "f1",
+        "type": "D_FF",
+        "props": {
+          "init": 0
+        }
+      },
+      {
+        "id": "q1",
+        "type": "OUTPUT",
+        "label": "Q1"
+      },
+      {
+        "id": "q0",
+        "type": "OUTPUT",
+        "label": "Q0"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "f0:QN",
+        "to": "f0:D"
+      },
+      {
+        "id": "w2",
+        "from": "clk:out",
+        "to": "f0:CLK"
+      },
+      {
+        "id": "w3",
+        "from": "f1:QN",
+        "to": "f1:D"
+      },
+      {
+        "id": "w4",
+        "from": "f0:QN",
+        "to": "f1:CLK"
+      },
+      {
+        "id": "w5",
+        "from": "f1:Q",
+        "to": "q1:in"
+      },
+      {
+        "id": "w6",
+        "from": "f0:Q",
+        "to": "q0:in"
+      }
+    ]
+  },
+  "run": {
+    "type": "sequence",
+    "clock": "clk",
+    "outputs": [
+      "q1",
+      "q0"
+    ],
+    "steps": [
+      {
+        "set": {},
+        "clock": "pulse"
+      },
+      {
+        "set": {},
+        "clock": "pulse"
+      },
+      {
+        "set": {},
+        "clock": "pulse"
+      },
+      {
+        "set": {},
+        "clock": "pulse"
+      },
+      {
+        "set": {},
+        "clock": "pulse"
+      }
+    ]
+  },
+  "expected": {
+    "steps": [
+      {
+        "out": {
+          "q1": 0,
+          "q0": 1
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "q1": 1,
+          "q0": 0
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "q1": 1,
+          "q0": 1
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "q1": 0,
+          "q0": 0
+        },
+        "osc": false
+      },
+      {
+        "out": {
+          "q1": 0,
+          "q0": 1
+        },
+        "osc": false
+      }
+    ]
+  }
+}

@@ -1,0 +1,44 @@
+{
+  "name": "invalid-direction",
+  "description": "Wire from an input pin",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "x"
+    },
+    "nodes": [
+      {
+        "id": "a",
+        "type": "INPUT",
+        "label": "A",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "y",
+        "type": "OUTPUT",
+        "label": "Y"
+      },
+      {
+        "id": "z",
+        "type": "OUTPUT",
+        "label": "Z"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "y:in",
+        "to": "z:in"
+      }
+    ]
+  },
+  "run": {
+    "type": "validate"
+  },
+  "expected": {
+    "valid": false,
+    "error": "bad_pin"
+  }
+}

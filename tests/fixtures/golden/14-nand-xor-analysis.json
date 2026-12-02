@@ -1,0 +1,109 @@
+{
+  "name": "nand-xor-analysis",
+  "description": "Four gates, depth 3",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "NAND XOR"
+    },
+    "nodes": [
+      {
+        "id": "a",
+        "type": "INPUT",
+        "label": "A",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "b",
+        "type": "INPUT",
+        "label": "B",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "n1",
+        "type": "NAND",
+        "props": {}
+      },
+      {
+        "id": "n2",
+        "type": "NAND",
+        "props": {}
+      },
+      {
+        "id": "n3",
+        "type": "NAND",
+        "props": {}
+      },
+      {
+        "id": "n4",
+        "type": "NAND",
+        "props": {}
+      },
+      {
+        "id": "y",
+        "type": "OUTPUT",
+        "label": "Y"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "a:out",
+        "to": "n1:in0"
+      },
+      {
+        "id": "w2",
+        "from": "b:out",
+        "to": "n1:in1"
+      },
+      {
+        "id": "w3",
+        "from": "a:out",
+        "to": "n2:in0"
+      },
+      {
+        "id": "w4",
+        "from": "n1:out",
+        "to": "n2:in1"
+      },
+      {
+        "id": "w5",
+        "from": "b:out",
+        "to": "n3:in0"
+      },
+      {
+        "id": "w6",
+        "from": "n1:out",
+        "to": "n3:in1"
+      },
+      {
+        "id": "w7",
+        "from": "n2:out",
+        "to": "n4:in0"
+      },
+      {
+        "id": "w8",
+        "from": "n3:out",
+        "to": "n4:in1"
+      },
+      {
+        "id": "w9",
+        "from": "n4:out",
+        "to": "y:in"
+      }
+    ]
+  },
+  "run": {
+    "type": "analysis"
+  },
+  "expected": {
+    "valid": true,
+    "gates": 4,
+    "depth": 3,
+    "floating": []
+  }
+}

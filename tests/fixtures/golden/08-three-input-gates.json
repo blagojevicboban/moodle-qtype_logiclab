@@ -1,0 +1,296 @@
+{
+  "name": "three-input-gates",
+  "description": "AND3 OR3 XOR3 NOR3",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "Three inputs"
+    },
+    "nodes": [
+      {
+        "id": "a",
+        "type": "INPUT",
+        "label": "A",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "b",
+        "type": "INPUT",
+        "label": "B",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "c",
+        "type": "INPUT",
+        "label": "C",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "g_and",
+        "type": "AND",
+        "props": {
+          "inputs": 3
+        }
+      },
+      {
+        "id": "g_or",
+        "type": "OR",
+        "props": {
+          "inputs": 3
+        }
+      },
+      {
+        "id": "g_xor",
+        "type": "XOR",
+        "props": {
+          "inputs": 3
+        }
+      },
+      {
+        "id": "g_nor",
+        "type": "NOR",
+        "props": {
+          "inputs": 3
+        }
+      },
+      {
+        "id": "o_and",
+        "type": "OUTPUT",
+        "label": "O_AND"
+      },
+      {
+        "id": "o_or",
+        "type": "OUTPUT",
+        "label": "O_OR"
+      },
+      {
+        "id": "o_xor",
+        "type": "OUTPUT",
+        "label": "O_XOR"
+      },
+      {
+        "id": "o_nor",
+        "type": "OUTPUT",
+        "label": "O_NOR"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "a:out",
+        "to": "g_and:in0"
+      },
+      {
+        "id": "w2",
+        "from": "b:out",
+        "to": "g_and:in1"
+      },
+      {
+        "id": "w3",
+        "from": "c:out",
+        "to": "g_and:in2"
+      },
+      {
+        "id": "w4",
+        "from": "g_and:out",
+        "to": "o_and:in"
+      },
+      {
+        "id": "w5",
+        "from": "a:out",
+        "to": "g_or:in0"
+      },
+      {
+        "id": "w6",
+        "from": "b:out",
+        "to": "g_or:in1"
+      },
+      {
+        "id": "w7",
+        "from": "c:out",
+        "to": "g_or:in2"
+      },
+      {
+        "id": "w8",
+        "from": "g_or:out",
+        "to": "o_or:in"
+      },
+      {
+        "id": "w9",
+        "from": "a:out",
+        "to": "g_xor:in0"
+      },
+      {
+        "id": "w10",
+        "from": "b:out",
+        "to": "g_xor:in1"
+      },
+      {
+        "id": "w11",
+        "from": "c:out",
+        "to": "g_xor:in2"
+      },
+      {
+        "id": "w12",
+        "from": "g_xor:out",
+        "to": "o_xor:in"
+      },
+      {
+        "id": "w13",
+        "from": "a:out",
+        "to": "g_nor:in0"
+      },
+      {
+        "id": "w14",
+        "from": "b:out",
+        "to": "g_nor:in1"
+      },
+      {
+        "id": "w15",
+        "from": "c:out",
+        "to": "g_nor:in2"
+      },
+      {
+        "id": "w16",
+        "from": "g_nor:out",
+        "to": "o_nor:in"
+      }
+    ]
+  },
+  "run": {
+    "type": "truth_table",
+    "inputs": [
+      "a",
+      "b",
+      "c"
+    ],
+    "outputs": [
+      "o_and",
+      "o_or",
+      "o_xor",
+      "o_nor"
+    ]
+  },
+  "expected": {
+    "rows": [
+      {
+        "in": {
+          "a": 0,
+          "b": 0,
+          "c": 0
+        },
+        "out": {
+          "o_and": 0,
+          "o_or": 0,
+          "o_xor": 0,
+          "o_nor": 1
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 0,
+          "b": 0,
+          "c": 1
+        },
+        "out": {
+          "o_and": 0,
+          "o_or": 1,
+          "o_xor": 1,
+          "o_nor": 0
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 0,
+          "b": 1,
+          "c": 0
+        },
+        "out": {
+          "o_and": 0,
+          "o_or": 1,
+          "o_xor": 1,
+          "o_nor": 0
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 0,
+          "b": 1,
+          "c": 1
+        },
+        "out": {
+          "o_and": 0,
+          "o_or": 1,
+          "o_xor": 0,
+          "o_nor": 0
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 1,
+          "b": 0,
+          "c": 0
+        },
+        "out": {
+          "o_and": 0,
+          "o_or": 1,
+          "o_xor": 1,
+          "o_nor": 0
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 1,
+          "b": 0,
+          "c": 1
+        },
+        "out": {
+          "o_and": 0,
+          "o_or": 1,
+          "o_xor": 0,
+          "o_nor": 0
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 1,
+          "b": 1,
+          "c": 0
+        },
+        "out": {
+          "o_and": 0,
+          "o_or": 1,
+          "o_xor": 0,
+          "o_nor": 0
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 1,
+          "b": 1,
+          "c": 1
+        },
+        "out": {
+          "o_and": 1,
+          "o_or": 1,
+          "o_xor": 1,
+          "o_nor": 0
+        },
+        "osc": false
+      }
+    ]
+  }
+}
