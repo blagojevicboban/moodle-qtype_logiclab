@@ -1,37 +1,39 @@
 <div>
-  <p><strong>LogicLab Question Type: Auto-graded Circuit Questions</strong></p>
-  <p><em>Students build, complete or repair a logic circuit in the quiz. The server simulates it and grades it against truth tables, expressions, clocked sequences and structure rules.</em></p>
+  <p><strong>LogicLab Question Type: Auto-graded Digital Logic and DC Circuit Questions</strong></p>
+  <p><em>Students build, complete or repair a digital logic or DC circuit in a Moodle quiz. The PHP server simulates it and grades it against truth tables, Boolean expressions, clocked sequences, structure rules and DC voltage/current measurements.</em></p>
   <div>
     <a href="https://github.com/blagojevicboban/moodle-qtype_logiclab/actions" target="_blank" rel="noreferrer noopener"><img src="https://github.com/blagojevicboban/moodle-qtype_logiclab/actions/workflows/ci.yml/badge.svg" alt="Moodle Plugin CI"></a>
     <a href="https://moodle.org" target="_blank" rel="noreferrer noopener"><img src="https://img.shields.io/badge/Moodle-4.5%20to%205.3-orange.svg" alt="Moodle 4.5 to 5.3"></a>
     <a href="https://github.com/blagojevicboban/moodle-qtype_logiclab" target="_blank" rel="noreferrer noopener"><img src="https://img.shields.io/badge/License-GPL%20v3-blue.svg" alt="License GPL v3"></a>
   </div>
+  <p><strong>Live demo:</strong> <a href="https://demo.codelabedu.com/course/view.php?id=14" target="_blank" rel="noreferrer noopener">LogicLab English demo</a> | <a href="https://demo.codelabedu.com/course/view.php?id=15" target="_blank" rel="noreferrer noopener">LogicLab Serbian demo</a> (try the auto-graded circuit quiz as student / Demo-2026).</p>
 
   <hr>
-  <p><strong>What's New in v0.2.0</strong></p>
+  <p><strong>What's New in v0.3.0</strong></p>
   <ul>
-    <li><strong>First public version:</strong> server-side verifier, question builder and result tables for the review.</li>
-    <li><strong>Languages:</strong> English, Serbian Latin and Serbian Cyrillic.</li>
+    <li><strong>LogicLab DC mode grading:</strong> server-side PHP MNA solver and dc_measure checks for voltages, currents, LED lit state and LED overcurrent safety (verified by 18 DC golden parity tests).</li>
+    <li><strong>Advanced digital blocks:</strong> server-side support for tri-state Z logic, multi-bit buses, custom ICs, ALU, RAM and ROM (verified by 99 digital golden parity tests).</li>
+    <li><strong>Behat acceptance tests:</strong> automated browser tests alongside PHPUnit across Moodle 4.5 to 5.3.</li>
   </ul>
 
   <hr>
   <p><strong>Core features</strong></p>
   <ul>
-    <li><strong>Server-side grading:</strong> the answer is only the circuit JSON. The server restores everything you locked, runs the same simulator as the browser and recomputes the grade, so a forged answer cannot raise it.</li>
-    <li><strong>Weighted checks with partial credit:</strong> truth table, Boolean expression (for example S = A ^ B; C = A & B), clocked sequences, maximum number of gates, maximum depth, allowed and forbidden gates, and no unconnected inputs.</li>
-    <li><strong>Question builder:</strong> draw the starting circuit, lock inputs, outputs or any part, limit the components students may use, and create checks from an expression or from your own model circuit.</li>
-    <li><strong>Review:</strong> green and red rows show inputs, expected and obtained outputs, with clear messages such as 6 gates used, 4 allowed.</li>
-    <li><strong>Exam mode:</strong> hide the truth table and expressions from students.</li>
-    <li><strong>Backup and restore:</strong> the whole question travels with the course.</li>
+    <li><strong>Tamper-proof server-side grading:</strong> the student submits only the circuit JSON. The PHP server enforces locked components and wires, runs the same simulator as the browser and recomputes the grade.</li>
+    <li><strong>Weighted checks with partial credit:</strong> truth table, Boolean expression, clocked sequences, maximum gates, maximum depth, allowed and forbidden gates, no floating inputs and DC measurements.</li>
+    <li><strong>Visual question builder:</strong> draw the starting circuit, lock parts or wires, restrict allowed components and generate checks from an expression or model circuit.</li>
+    <li><strong>Detailed review feedback:</strong> green and red result tables show inputs, expected and obtained outputs, plus clear constraint messages.</li>
+    <li><strong>Exam mode and backup/restore:</strong> hide the analysis panel during exams; full Moodle backup and restore support.</li>
+    <li><strong>Languages:</strong> English, Serbian Latin and Serbian Cyrillic.</li>
   </ul>
 
   <hr>
   <p><strong>The LogicLab plugins</strong></p>
   <p>LogicLab has three plugins that work together. Install the filter first.</p>
   <ul>
-    <li><strong>LogicLab Digital Logic Simulator (filter_logiclab):</strong> the simulator and the exercises. Runs in the browser; nothing to install on a server.</li>
+    <li><strong>LogicLab Digital Logic Simulator (filter_logiclab):</strong> the simulator and 37 exercises. Runs in the browser; nothing to install on a server.</li>
     <li><strong>Tiny LogicLab (tiny_logiclab):</strong> a TinyMCE button that inserts and edits circuits in pages, books, lessons and quiz text.</li>
-    <li><strong>LogicLab circuit question type (qtype_logiclab):</strong> auto-graded circuit questions; the server recomputes the grade from the submitted circuit. (this plugin)</li>
+    <li><strong>LogicLab circuit question type (qtype_logiclab):</strong> auto-graded digital and DC circuit questions; the PHP server recomputes the grade from the submitted circuit. (this plugin)</li>
   </ul>
 
   <hr>
