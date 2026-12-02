@@ -328,7 +328,7 @@ class circuit {
     /**
      * Gate count, depth and floating pins of a valid circuit.
      *
-     * @param array $circuit validated circuit
+     * @param array $drawn validated circuit
      * @return array ['valid' => true, 'gates' => int, 'depth' => int|null, 'floating' => string[]]
      */
     public static function analyse(array $drawn): array {

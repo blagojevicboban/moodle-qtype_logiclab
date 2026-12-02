@@ -55,7 +55,7 @@ class simulator {
     /**
      * Compile a validated circuit.
      *
-     * @param array $circuit circuit that passed circuit::validate()
+     * @param array $drawn circuit that passed circuit::validate()
      */
     public function __construct(array $drawn) {
         $flat = flatten::run($drawn);
