@@ -1,0 +1,72 @@
+{
+  "name": "tristate-floating-enable",
+  "description": "An unconnected enable pin reads X",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "Tri-state without enable"
+    },
+    "nodes": [
+      {
+        "id": "a",
+        "type": "INPUT",
+        "label": "A",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "t",
+        "type": "TRISTATE"
+      },
+      {
+        "id": "y",
+        "type": "OUTPUT",
+        "label": "Y"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "a:out",
+        "to": "t:in"
+      },
+      {
+        "id": "w2",
+        "from": "t:out",
+        "to": "y:in"
+      }
+    ]
+  },
+  "run": {
+    "type": "truth_table",
+    "inputs": [
+      "a"
+    ],
+    "outputs": [
+      "y"
+    ]
+  },
+  "expected": {
+    "rows": [
+      {
+        "in": {
+          "a": 0
+        },
+        "out": {
+          "y": "X"
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 1
+        },
+        "out": {
+          "y": "X"
+        },
+        "osc": false
+      }
+    ]
+  }
+}

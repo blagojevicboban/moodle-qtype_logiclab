@@ -181,7 +181,7 @@ export async function init() {
             });
         } else if (button.dataset.action === 'add-table') {
             const table = buildTable(circuit);
-            if (!table || table.rows.some((r) => r.outs.includes('X'))) {
+            if (!table || table.rows.some((r) => r.outs.includes('X') || r.outs.includes('Z'))) {
                 showError(texts.builder_error_table);
                 return;
             }

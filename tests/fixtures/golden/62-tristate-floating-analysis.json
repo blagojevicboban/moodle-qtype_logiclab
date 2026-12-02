@@ -1,0 +1,52 @@
+{
+  "name": "tristate-floating-analysis",
+  "description": "The unconnected enable is a floating pin",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "Tri-state without enable"
+    },
+    "nodes": [
+      {
+        "id": "a",
+        "type": "INPUT",
+        "label": "A",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "t",
+        "type": "TRISTATE"
+      },
+      {
+        "id": "y",
+        "type": "OUTPUT",
+        "label": "Y"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "a:out",
+        "to": "t:in"
+      },
+      {
+        "id": "w2",
+        "from": "t:out",
+        "to": "y:in"
+      }
+    ]
+  },
+  "run": {
+    "type": "analysis"
+  },
+  "expected": {
+    "valid": true,
+    "gates": 1,
+    "depth": 1,
+    "floating": [
+      "t:en"
+    ]
+  }
+}

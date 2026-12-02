@@ -37,6 +37,8 @@ namespace qtype_logiclab\local;
 class circuit {
     /** @var int Internal value of the unknown state. */
     public const X = 2;
+    /** @var int Internal value of high impedance; only OUTPUT, TRISTATE and JUNCTION see it, others read X. */
+    public const Z = 3;
     /** @var string Schema identifier. */
     public const SCHEMA = 'logiclab-v1';
     /** @var int Maximum number of nodes. */
@@ -57,7 +59,7 @@ class circuit {
     /** @var string[] Sequential elements. */
     public const SEQUENTIAL = ['D_FF', 'T_FF', 'JK_FF', 'SR_LATCH'];
     /** @var string[] Node types that are not counted as gates. */
-    public const NON_GATES = ['INPUT', 'CLOCK', 'OUTPUT', 'SEVEN_SEG', 'CONST_0', 'CONST_1', 'PROBE', 'TUNNEL', 'NOTE'];
+    public const NON_GATES = ['INPUT', 'CLOCK', 'OUTPUT', 'SEVEN_SEG', 'CONST_0', 'CONST_1', 'PROBE', 'TUNNEL', 'NOTE', 'JUNCTION'];
     /** @var string[] Input pins that read 0 when unconnected. */
     public const OPTIONAL_PINS = ['SET', 'RESET'];
 
@@ -96,6 +98,17 @@ class circuit {
         }
         if (in_array($type, self::UNARY, true)) {
             return ['inputs' => ['in0'], 'outputs' => ['out']];
+        }
+        if ($type === 'TRISTATE') {
+            return ['inputs' => ['in', 'en'], 'outputs' => ['out']];
+        }
+        if ($type === 'JUNCTION') {
+            $n = (int) ($node['props']['inputs'] ?? 2);
+            $inputs = [];
+            for ($i = 0; $i < $n; $i++) {
+                $inputs[] = 'in' . $i;
+            }
+            return ['inputs' => $inputs, 'outputs' => ['out']];
         }
         if (isset(self::SEQ_PINS[$type])) {
             return ['inputs' => self::SEQ_PINS[$type], 'outputs' => ['Q', 'QN']];
@@ -167,11 +180,16 @@ class circuit {
         }
         $floating = [];
         $comb = [];
+        $types = [];
         foreach ($circuit['nodes'] as $node) {
             if (!in_array($node['type'], self::NON_GATES, true)) {
                 $gates++;
             }
-            if (in_array($node['type'], self::GATES, true) || in_array($node['type'], self::UNARY, true)) {
+            $types[$node['id']] = $node['type'];
+            if (
+                in_array($node['type'], self::GATES, true) || in_array($node['type'], self::UNARY, true)
+                || in_array($node['type'], ['TRISTATE', 'JUNCTION'], true)
+            ) {
                 $comb[$node['id']] = true;
             }
             $pins = self::pins_of($node);
@@ -193,7 +211,7 @@ class circuit {
         $memo = [];
         $cyclic = false;
         $stack = [];
-        $longest = function (string $id) use (&$longest, &$memo, &$cyclic, &$stack, $preds): int {
+        $longest = function (string $id) use (&$longest, &$memo, &$cyclic, &$stack, $preds, $types): int {
             if (isset($memo[$id])) {
                 return $memo[$id];
             }
@@ -207,7 +225,7 @@ class circuit {
                 $best = max($best, $longest($pred));
             }
             unset($stack[$id]);
-            $memo[$id] = 1 + $best;
+            $memo[$id] = ($types[$id] === 'JUNCTION' ? 0 : 1) + $best;
             return $memo[$id];
         };
         $depth = 0;

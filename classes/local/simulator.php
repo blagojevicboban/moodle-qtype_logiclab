@@ -141,7 +141,54 @@ class simulator {
      */
     public function output(string $id) {
         $v = $this->vals[$this->nodes[$this->byid[$id]]['ins'][0]];
-        return $v === circuit::X ? 'X' : $v;
+        if ($v === circuit::X) {
+            return 'X';
+        }
+        return $v === circuit::Z ? 'Z' : $v;
+    }
+
+    /**
+     * What a gate or flip-flop sees: high impedance reads as unknown.
+     *
+     * @param int $v 0, 1, X or Z
+     * @return int
+     */
+    private static function seen(int $v): int {
+        return $v === circuit::Z ? circuit::X : $v;
+    }
+
+    /**
+     * Value of a tri-state buffer.
+     *
+     * @param int $din data value
+     * @param int $en enable value
+     * @return int
+     */
+    private static function tristate(int $din, int $en): int {
+        if ($en === 0) {
+            return circuit::Z;
+        }
+        return $en === 1 ? self::seen($din) : circuit::X;
+    }
+
+    /**
+     * Value of a junction: Z drivers are ignored, none gives Z, unknown or different drivers give X.
+     *
+     * @param int[] $ins driver values
+     * @return int
+     */
+    private static function resolve(array $ins): int {
+        $out = circuit::Z;
+        foreach ($ins as $v) {
+            if ($v === circuit::Z) {
+                continue;
+            }
+            if ($v === circuit::X || ($out !== circuit::Z && $out !== $v)) {
+                return circuit::X;
+            }
+            $out = $v;
+        }
+        return $out;
     }
 
     /**
@@ -238,16 +285,24 @@ class simulator {
             if (in_array($type, circuit::GATES, true)) {
                 $ins = [];
                 foreach ($rec['ins'] as $net) {
-                    $ins[] = $prev[$net];
+                    $ins[] = self::seen($prev[$net]);
                 }
                 $next[$rec['outs'][0]] = self::gate($type, $ins);
+            } else if ($type === 'TRISTATE') {
+                $next[$rec['outs'][0]] = self::tristate($prev[$rec['ins'][0]], self::seen($prev[$rec['ins'][1]]));
+            } else if ($type === 'JUNCTION') {
+                $drivers = [];
+                foreach ($rec['ins'] as $net) {
+                    $drivers[] = $prev[$net];
+                }
+                $next[$rec['outs'][0]] = self::resolve($drivers);
             } else if (in_array($type, circuit::UNARY, true)) {
-                $v = $prev[$rec['ins'][0]];
+                $v = self::seen($prev[$rec['ins'][0]]);
                 $next[$rec['outs'][0]] = $type === 'NOT' ? self::not($v) : $v;
             } else if (in_array($type, circuit::SEQUENTIAL, true)) {
                 $pins = [];
                 foreach ($rec['pinnames'] as $k => $name) {
-                    $pins[$name] = $prev[$rec['ins'][$k]];
+                    $pins[$name] = self::seen($prev[$rec['ins'][$k]]);
                 }
                 $edge = false;
                 if ($type !== 'SR_LATCH') {

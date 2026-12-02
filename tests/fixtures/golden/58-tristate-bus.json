@@ -1,0 +1,309 @@
+{
+  "name": "tristate-bus",
+  "description": "Two tri-state drivers on one net: none drive gives Z, equal drivers agree, different drivers give X",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "Tri-state bus"
+    },
+    "nodes": [
+      {
+        "id": "a",
+        "type": "INPUT",
+        "label": "A",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "ea",
+        "type": "INPUT",
+        "label": "EA",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "b",
+        "type": "INPUT",
+        "label": "B",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "eb",
+        "type": "INPUT",
+        "label": "EB",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "t1",
+        "type": "TRISTATE"
+      },
+      {
+        "id": "t2",
+        "type": "TRISTATE"
+      },
+      {
+        "id": "j",
+        "type": "JUNCTION",
+        "props": {
+          "inputs": 2
+        }
+      },
+      {
+        "id": "y",
+        "type": "OUTPUT",
+        "label": "Y"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "a:out",
+        "to": "t1:in"
+      },
+      {
+        "id": "w2",
+        "from": "ea:out",
+        "to": "t1:en"
+      },
+      {
+        "id": "w3",
+        "from": "b:out",
+        "to": "t2:in"
+      },
+      {
+        "id": "w4",
+        "from": "eb:out",
+        "to": "t2:en"
+      },
+      {
+        "id": "w5",
+        "from": "t1:out",
+        "to": "j:in0"
+      },
+      {
+        "id": "w6",
+        "from": "t2:out",
+        "to": "j:in1"
+      },
+      {
+        "id": "w7",
+        "from": "j:out",
+        "to": "y:in"
+      }
+    ]
+  },
+  "run": {
+    "type": "truth_table",
+    "inputs": [
+      "a",
+      "ea",
+      "b",
+      "eb"
+    ],
+    "outputs": [
+      "y"
+    ]
+  },
+  "expected": {
+    "rows": [
+      {
+        "in": {
+          "a": 0,
+          "ea": 0,
+          "b": 0,
+          "eb": 0
+        },
+        "out": {
+          "y": "Z"
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 0,
+          "ea": 0,
+          "b": 0,
+          "eb": 1
+        },
+        "out": {
+          "y": 0
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 0,
+          "ea": 0,
+          "b": 1,
+          "eb": 0
+        },
+        "out": {
+          "y": "Z"
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 0,
+          "ea": 0,
+          "b": 1,
+          "eb": 1
+        },
+        "out": {
+          "y": 1
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 0,
+          "ea": 1,
+          "b": 0,
+          "eb": 0
+        },
+        "out": {
+          "y": 0
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 0,
+          "ea": 1,
+          "b": 0,
+          "eb": 1
+        },
+        "out": {
+          "y": 0
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 0,
+          "ea": 1,
+          "b": 1,
+          "eb": 0
+        },
+        "out": {
+          "y": 0
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 0,
+          "ea": 1,
+          "b": 1,
+          "eb": 1
+        },
+        "out": {
+          "y": "X"
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 1,
+          "ea": 0,
+          "b": 0,
+          "eb": 0
+        },
+        "out": {
+          "y": "Z"
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 1,
+          "ea": 0,
+          "b": 0,
+          "eb": 1
+        },
+        "out": {
+          "y": 0
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 1,
+          "ea": 0,
+          "b": 1,
+          "eb": 0
+        },
+        "out": {
+          "y": "Z"
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 1,
+          "ea": 0,
+          "b": 1,
+          "eb": 1
+        },
+        "out": {
+          "y": 1
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 1,
+          "ea": 1,
+          "b": 0,
+          "eb": 0
+        },
+        "out": {
+          "y": 1
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 1,
+          "ea": 1,
+          "b": 0,
+          "eb": 1
+        },
+        "out": {
+          "y": "X"
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 1,
+          "ea": 1,
+          "b": 1,
+          "eb": 0
+        },
+        "out": {
+          "y": 1
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 1,
+          "ea": 1,
+          "b": 1,
+          "eb": 1
+        },
+        "out": {
+          "y": 1
+        },
+        "osc": false
+      }
+    ]
+  }
+}

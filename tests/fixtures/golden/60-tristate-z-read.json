@@ -1,0 +1,133 @@
+{
+  "name": "tristate-z-read",
+  "description": "An OUTPUT shows Z, a gate that reads Z sees X",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "Z read by a gate"
+    },
+    "nodes": [
+      {
+        "id": "a",
+        "type": "INPUT",
+        "label": "A",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "e",
+        "type": "INPUT",
+        "label": "E",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "t",
+        "type": "TRISTATE"
+      },
+      {
+        "id": "n",
+        "type": "NOT",
+        "props": {}
+      },
+      {
+        "id": "y",
+        "type": "OUTPUT",
+        "label": "Y"
+      },
+      {
+        "id": "z",
+        "type": "OUTPUT",
+        "label": "Z"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "a:out",
+        "to": "t:in"
+      },
+      {
+        "id": "w2",
+        "from": "e:out",
+        "to": "t:en"
+      },
+      {
+        "id": "w3",
+        "from": "t:out",
+        "to": "n:in0"
+      },
+      {
+        "id": "w4",
+        "from": "n:out",
+        "to": "y:in"
+      },
+      {
+        "id": "w5",
+        "from": "t:out",
+        "to": "z:in"
+      }
+    ]
+  },
+  "run": {
+    "type": "truth_table",
+    "inputs": [
+      "a",
+      "e"
+    ],
+    "outputs": [
+      "y",
+      "z"
+    ]
+  },
+  "expected": {
+    "rows": [
+      {
+        "in": {
+          "a": 0,
+          "e": 0
+        },
+        "out": {
+          "y": "X",
+          "z": "Z"
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 0,
+          "e": 1
+        },
+        "out": {
+          "y": 1,
+          "z": 0
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 1,
+          "e": 0
+        },
+        "out": {
+          "y": "X",
+          "z": "Z"
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 1,
+          "e": 1
+        },
+        "out": {
+          "y": 0,
+          "z": 1
+        },
+        "osc": false
+      }
+    ]
+  }
+}

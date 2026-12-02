@@ -1,0 +1,173 @@
+{
+  "name": "junction-three-drivers",
+  "description": "Without any Z driver, equal values pass and different values give X",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "Three-way junction"
+    },
+    "nodes": [
+      {
+        "id": "a",
+        "type": "INPUT",
+        "label": "A",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "b",
+        "type": "INPUT",
+        "label": "B",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "c",
+        "type": "INPUT",
+        "label": "C",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "j",
+        "type": "JUNCTION",
+        "props": {
+          "inputs": 3
+        }
+      },
+      {
+        "id": "y",
+        "type": "OUTPUT",
+        "label": "Y"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "a:out",
+        "to": "j:in0"
+      },
+      {
+        "id": "w2",
+        "from": "b:out",
+        "to": "j:in1"
+      },
+      {
+        "id": "w3",
+        "from": "c:out",
+        "to": "j:in2"
+      },
+      {
+        "id": "w4",
+        "from": "j:out",
+        "to": "y:in"
+      }
+    ]
+  },
+  "run": {
+    "type": "truth_table",
+    "inputs": [
+      "a",
+      "b",
+      "c"
+    ],
+    "outputs": [
+      "y"
+    ]
+  },
+  "expected": {
+    "rows": [
+      {
+        "in": {
+          "a": 0,
+          "b": 0,
+          "c": 0
+        },
+        "out": {
+          "y": 0
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 0,
+          "b": 0,
+          "c": 1
+        },
+        "out": {
+          "y": "X"
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 0,
+          "b": 1,
+          "c": 0
+        },
+        "out": {
+          "y": "X"
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 0,
+          "b": 1,
+          "c": 1
+        },
+        "out": {
+          "y": "X"
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 1,
+          "b": 0,
+          "c": 0
+        },
+        "out": {
+          "y": "X"
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 1,
+          "b": 0,
+          "c": 1
+        },
+        "out": {
+          "y": "X"
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 1,
+          "b": 1,
+          "c": 0
+        },
+        "out": {
+          "y": "X"
+        },
+        "osc": false
+      },
+      {
+        "in": {
+          "a": 1,
+          "b": 1,
+          "c": 1
+        },
+        "out": {
+          "y": 1
+        },
+        "osc": false
+      }
+    ]
+  }
+}
