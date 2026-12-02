@@ -1,0 +1,70 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template qtype_logiclab/results
+
+    Result of every check of a LogicLab question, computed by the server, with the rows of truth tables and
+    clocked sequences as green and red rows.
+
+    Example context (json):
+    {
+        "gates": "Components used: 5",
+        "checks": [
+            {
+                "passed": false,
+                "label": "Full adder",
+                "detail": "3/4 rows correct",
+                "weight": 2,
+                "hasrows": true,
+                "rows": [
+                    {"passed": true, "inputs": "a=0, b=0", "expected": "s=0", "got": "s=0", "clock": ""},
+                    {"passed": false, "inputs": "a=1, b=1", "expected": "s=0", "got": "s=1", "clock": ""}
+                ]
+            }
+        ]
+    }
+}}
+<div class="qtype-logiclab-results mt-2">
+    <p class="text-muted">{{gates}}</p>
+    {{#checks}}
+    <div class="qtype-logiclab-check mb-2">
+        <p class="mb-1 {{#passed}}text-success{{/passed}}{{^passed}}text-danger{{/passed}}">
+            <strong>{{#passed}}&#10003;{{/passed}}{{^passed}}&#10007;{{/passed}} {{label}}</strong> ({{weight}}): {{detail}}
+        </p>
+        {{#hasrows}}
+        <table class="table table-sm qtype-logiclab-rows">
+            <thead>
+                <tr>
+                    <th scope="col">{{#str}} rows_inputs, qtype_logiclab {{/str}}</th>
+                    <th scope="col">{{#str}} rows_expected, qtype_logiclab {{/str}}</th>
+                    <th scope="col">{{#str}} rows_got, qtype_logiclab {{/str}}</th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#rows}}
+                <tr class="{{#passed}}table-success{{/passed}}{{^passed}}table-danger{{/passed}}">
+                    <td>{{#clock}}{{.}}: {{/clock}}{{inputs}}</td>
+                    <td>{{expected}}</td>
+                    <td>{{got}}</td>
+                </tr>
+                {{/rows}}
+            </tbody>
+        </table>
+        {{/hasrows}}
+    </div>
+    {{/checks}}
+</div>

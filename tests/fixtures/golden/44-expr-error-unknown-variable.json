@@ -1,0 +1,15 @@
+{
+  "name": "expr-error-unknown-variable",
+  "description": "Variable that is not a switch",
+  "circuit": null,
+  "run": {
+    "type": "expr",
+    "text": "Y = A & Z",
+    "vars": [
+      "A"
+    ]
+  },
+  "expected": {
+    "error": "unknown_variable"
+  }
+}

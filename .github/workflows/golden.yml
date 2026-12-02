@@ -17,3 +17,5 @@ jobs:
           coverage: none
       - name: Run the golden corpus through the PHP verifier
         run: php tests/golden_cli.php tests/fixtures/golden
+      - name: Run the verifier tests without Moodle
+        run: php tests/verifier_cli.php

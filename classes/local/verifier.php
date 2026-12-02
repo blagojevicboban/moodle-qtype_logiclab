@@ -1,0 +1,467 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Server-side verifier of LogicLab answers.
+ *
+ * The student submits only the JSON of the circuit. This class parses it, restores everything the teacher locked,
+ * runs the checks of the question on the same simulator as the browser and recomputes the grade, so a forged answer
+ * cannot raise it. It uses no Moodle API, so it can run from the command line (tests/verifier_cli.php).
+ *
+ * @package    qtype_logiclab
+ * @copyright  2026 Boban Blagojević
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+namespace qtype_logiclab\local;
+
+/**
+ * Grades a submitted circuit against the checks of a question.
+ *
+ * @package    qtype_logiclab
+ * @copyright  2026 Boban Blagojević
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+class verifier {
+    /** @var string[] Known check types. */
+    public const CHECK_TYPES = [
+        'truth_table', 'boolean_expr', 'sequential_vectors', 'max_gates', 'allowed_gates', 'forbidden_gates',
+        'max_depth', 'no_floating_inputs',
+    ];
+
+    /** @var int Largest number of input variables of a truth table. */
+    private const MAX_TABLE_INPUTS = 8;
+
+    /**
+     * Validate the checks of a question when the teacher saves it.
+     *
+     * @param mixed $checks decoded JSON
+     * @param array|null $template the starting circuit of the question, to verify the node ids
+     * @return array|null null when valid, else ['key' => language string key, 'a' => placeholder]
+     */
+    public static function validate_checks($checks, ?array $template = null): ?array {
+        if (!is_array($checks) || !array_is_list($checks) || count($checks) > 100) {
+            return ['key' => 'error_checks_json', 'a' => ''];
+        }
+        $ids = [];
+        foreach ($template['nodes'] ?? [] as $node) {
+            $ids[$node['id']] = $node['type'];
+        }
+        foreach ($checks as $i => $check) {
+            $label = '#' . ($i + 1);
+            $type = is_array($check) ? ($check['type'] ?? '') : '';
+            if (!in_array($type, self::CHECK_TYPES, true)) {
+                return ['key' => 'error_check_type', 'a' => $label];
+            }
+            $weight = $check['weight'] ?? 1;
+            if (!is_numeric($weight) || $weight <= 0 || $weight > 1000) {
+                return ['key' => 'error_check_weight', 'a' => $label];
+            }
+            $error = self::validate_check_params($check, $ids, $label);
+            if ($error !== null) {
+                return $error;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Validate the parameters of one check.
+     *
+     * @param array $check the check
+     * @param array $ids node types by id of the template (empty when unknown)
+     * @param string $label name of the check in messages
+     * @return array|null error or null
+     */
+    private static function validate_check_params(array $check, array $ids, string $label): ?array {
+        $bad = ['key' => 'error_check_params', 'a' => $label];
+        switch ($check['type']) {
+            case 'truth_table':
+                if (
+                    !self::is_id_list($check['inputs'] ?? null) || !self::is_id_list($check['outputs'] ?? null)
+                        || !is_array($check['expected'] ?? null) || count($check['expected']) > circuit::MAX_VECTORS
+                        || count($check['inputs']) > self::MAX_TABLE_INPUTS
+                ) {
+                    return $bad;
+                }
+                return self::unknown_node(array_merge($check['inputs'], $check['outputs']), $ids, $label);
+            case 'boolean_expr':
+                if (
+                    !is_string($check['expr'] ?? null) || !is_array($check['inputs'] ?? null)
+                        || !is_array($check['outputs'] ?? null)
+                ) {
+                    return $bad;
+                }
+                $table = expression::table($check['expr'], array_map('strval', array_keys($check['inputs'])));
+                if (isset($table['error'])) {
+                    return ['key' => 'error_expression_' . $table['error'], 'a' => $label];
+                }
+                $used = array_merge(array_values($check['inputs']), array_values($check['outputs']));
+                return self::unknown_node($used, $ids, $label);
+            case 'sequential_vectors':
+                if (
+                    !self::is_id_list($check['outputs'] ?? null) || !is_array($check['steps'] ?? null)
+                        || count($check['steps']) > circuit::MAX_VECTORS
+                ) {
+                    return $bad;
+                }
+                $clock = $check['clock'] ?? null;
+                return self::unknown_node(array_merge($check['outputs'], $clock === null ? [] : [$clock]), $ids, $label);
+            case 'max_gates':
+            case 'max_depth':
+                return is_int($check['max'] ?? null) && $check['max'] >= 0 && $check['max'] <= 10000 ? null : $bad;
+            case 'allowed_gates':
+            case 'forbidden_gates':
+                return self::is_id_list($check['types'] ?? null) ? null : $bad;
+            default:
+                return null;
+        }
+    }
+
+    /**
+     * Is this a non-empty list of strings?
+     *
+     * @param mixed $list candidate
+     * @return bool
+     */
+    private static function is_id_list($list): bool {
+        $strings = is_array($list) ? array_filter($list, 'is_string') : [];
+        return is_array($list) && array_is_list($list) && count($list) <= 64 && count($strings) === count($list);
+    }
+
+    /**
+     * First node id that the template does not contain (only when the template is known).
+     *
+     * @param array $wanted node ids used by a check
+     * @param array $ids node types by id of the template
+     * @param string $label name of the check
+     * @return array|null error or null
+     */
+    private static function unknown_node(array $wanted, array $ids, string $label): ?array {
+        if (!$ids) {
+            return null;
+        }
+        foreach ($wanted as $id) {
+            if (!isset($ids[$id])) {
+                return ['key' => 'error_check_node', 'a' => $label . ' ' . $id];
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Grade an answer.
+     *
+     * @param array $template the starting circuit of the question (with locked parts and constraints)
+     * @param array $checks the checks of the question
+     * @param string $answer the submitted circuit JSON
+     * @return array ['fraction' => float, 'error' => array|null, 'results' => array[], 'gates' => int|null]
+     */
+    public static function grade(array $template, array $checks, string $answer): array {
+        $failed = ['fraction' => 0.0, 'results' => [], 'gates' => null];
+        if (strlen($answer) > circuit::MAX_BYTES) {
+            return $failed + ['error' => ['key' => 'error_answer_size', 'a' => '']];
+        }
+        $circuit = json_decode($answer, true);
+        $code = circuit::validate($circuit);
+        if ($code !== null) {
+            return $failed + ['error' => ['key' => 'error_circuit', 'a' => $code]];
+        }
+        $tamper = self::check_template($template, $circuit);
+        if ($tamper !== null) {
+            return $failed + ['error' => $tamper];
+        }
+        $analysis = circuit::analyse($circuit);
+        $results = [];
+        $earned = 0.0;
+        $total = 0.0;
+        foreach ($checks as $i => $check) {
+            $weight = (float) ($check['weight'] ?? 1);
+            $result = self::run_check($check, $circuit, $analysis);
+            $result += [
+                'id' => $check['id'] ?? 'C' . ($i + 1),
+                'type' => $check['type'],
+                'label' => $check['label'] ?? '',
+                'weight' => $weight,
+            ];
+            $result['passed'] = $result['score'] >= 1.0;
+            $earned += $weight * $result['score'];
+            $total += $weight;
+            $results[] = $result;
+        }
+        return [
+            'fraction' => $total > 0 ? max(0.0, min(1.0, $earned / $total)) : 0.0,
+            'error' => null,
+            'results' => $results,
+            'gates' => $analysis['gates'],
+        ];
+    }
+
+    /**
+     * Everything the teacher fixed must be present and unchanged in the answer.
+     *
+     * @param array $template starting circuit of the question
+     * @param array $circuit the submitted circuit
+     * @return array|null error or null
+     */
+    private static function check_template(array $template, array $circuit): ?array {
+        $allowed = $template['constraints']['allowedTypes'] ?? null;
+        $byid = [];
+        foreach ($circuit['nodes'] as $node) {
+            $byid[$node['id']] = $node;
+            if (is_array($allowed) && !in_array($node['type'], $allowed, true)) {
+                return ['key' => 'error_forbidden_type', 'a' => $node['type']];
+            }
+        }
+        foreach ($template['nodes'] ?? [] as $node) {
+            if (empty($node['locked'])) {
+                continue;
+            }
+            $mine = $byid[$node['id']] ?? null;
+            if ($mine === null || $mine['type'] !== $node['type'] || self::stable_props($mine) !== self::stable_props($node)) {
+                return ['key' => 'error_locked_node', 'a' => $node['id']];
+            }
+        }
+        $wires = [];
+        foreach ($circuit['wires'] as $wire) {
+            $wires[$wire['from'] . '>' . $wire['to']] = true;
+        }
+        foreach ($template['wires'] ?? [] as $wire) {
+            if (!empty($wire['locked']) && !isset($wires[$wire['from'] . '>' . $wire['to']])) {
+                return ['key' => 'error_locked_wire', 'a' => $wire['from'] . ' > ' . $wire['to']];
+            }
+        }
+        return null;
+    }
+
+    /**
+     * The properties of a node that must not change; the switch position is runtime state.
+     *
+     * @param array $node circuit node
+     * @return string canonical JSON
+     */
+    private static function stable_props(array $node): string {
+        $props = $node['props'] ?? [];
+        unset($props['value']);
+        ksort($props);
+        return json_encode($props);
+    }
+
+    /**
+     * Run one check.
+     *
+     * @param array $check the check
+     * @param array $circuit validated circuit
+     * @param array $analysis result of circuit::analyse()
+     * @return array ['score' => float, 'detail' => ['key' => string, 'a' => mixed], 'rows' => array (optional)]
+     */
+    private static function run_check(array $check, array $circuit, array $analysis): array {
+        switch ($check['type']) {
+            case 'truth_table':
+                $partial = !empty($check['partial']);
+                return self::run_table($check['inputs'], $check['outputs'], $check['expected'], $partial, $circuit);
+            case 'boolean_expr':
+                $table = expression::table($check['expr'], array_map('strval', array_keys($check['inputs'])));
+                if (isset($table['error'])) {
+                    return ['score' => 0.0, 'detail' => ['key' => 'detail_expression_error', 'a' => $table['error']]];
+                }
+                $names = array_map('strval', array_keys($check['inputs']));
+                $expected = [];
+                foreach ($table['rows'] as $row) {
+                    $in = [];
+                    foreach ($check['inputs'] as $name => $id) {
+                        $in[$id] = $row['in'][(string) $name];
+                    }
+                    $out = [];
+                    foreach ($row['out'] as $name => $value) {
+                        if (isset($check['outputs'][$name])) {
+                            $out[$check['outputs'][$name]] = $value;
+                        }
+                    }
+                    $expected[] = ['in' => $in, 'out' => $out];
+                }
+                return self::run_table(
+                    array_values($check['inputs']),
+                    array_values($check['outputs']),
+                    $expected,
+                    !empty($check['partial']),
+                    $circuit
+                );
+            case 'sequential_vectors':
+                return self::run_sequence($check, $circuit);
+            case 'max_gates':
+                $ok = $analysis['gates'] <= $check['max'];
+                $detail = ['key' => 'detail_gates', 'a' => $analysis['gates'] . '/' . $check['max']];
+                return ['score' => $ok ? 1.0 : 0.0, 'detail' => $detail];
+            case 'max_depth':
+                if ($analysis['depth'] === null) {
+                    return ['score' => 0.0, 'detail' => ['key' => 'detail_depth_loop', 'a' => '']];
+                }
+                $ok = $analysis['depth'] <= $check['max'];
+                $detail = ['key' => 'detail_depth', 'a' => $analysis['depth'] . '/' . $check['max']];
+                return ['score' => $ok ? 1.0 : 0.0, 'detail' => $detail];
+            case 'allowed_gates':
+            case 'forbidden_gates':
+                return self::run_types($check, $circuit);
+            default:
+                $floating = $analysis['floating'];
+                return [
+                    'score' => $floating ? 0.0 : 1.0,
+                    'detail' => $floating ? ['key' => 'detail_floating', 'a' => implode(', ', array_slice($floating, 0, 8))]
+                        : ['key' => 'detail_floating_none', 'a' => ''],
+                ];
+        }
+    }
+
+    /**
+     * Allowed or forbidden component types.
+     *
+     * @param array $check the check
+     * @param array $circuit validated circuit
+     * @return array check result
+     */
+    private static function run_types(array $check, array $circuit): array {
+        $used = [];
+        foreach ($circuit['nodes'] as $node) {
+            if (in_array($node['type'], circuit::NON_GATES, true)) {
+                continue;
+            }
+            $listed = in_array($node['type'], $check['types'], true);
+            if (($check['type'] === 'allowed_gates') !== $listed) {
+                $used[$node['type']] = true;
+            }
+        }
+        $bad = implode(', ', array_keys($used));
+        return [
+            'score' => $used ? 0.0 : 1.0,
+            'detail' => $used ? ['key' => 'detail_types_bad', 'a' => $bad] : ['key' => 'detail_types_ok', 'a' => ''],
+        ];
+    }
+
+    /**
+     * Find the nodes a check needs: inputs must be switches or clocks, outputs LEDs.
+     *
+     * @param array $circuit validated circuit
+     * @param string[] $inputs input node ids
+     * @param string[] $outputs output node ids
+     * @return string|null id of the first missing or wrong node
+     */
+    private static function missing_node(array $circuit, array $inputs, array $outputs): ?string {
+        $types = [];
+        foreach ($circuit['nodes'] as $node) {
+            $types[$node['id']] = $node['type'];
+        }
+        foreach ($inputs as $id) {
+            if (!in_array($types[$id] ?? '', ['INPUT', 'CLOCK'], true)) {
+                return $id;
+            }
+        }
+        foreach ($outputs as $id) {
+            if (($types[$id] ?? '') !== 'OUTPUT') {
+                return $id;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Compare the circuit with the expected rows of a truth table.
+     *
+     * @param string[] $inputs input node ids
+     * @param string[] $outputs output node ids
+     * @param array $expected expected rows ['in' => [id => 0|1], 'out' => [id => 0|1]]
+     * @param bool $partial score by the share of correct rows
+     * @param array $circuit validated circuit
+     * @return array check result
+     */
+    private static function run_table(array $inputs, array $outputs, array $expected, bool $partial, array $circuit): array {
+        $missing = self::missing_node($circuit, $inputs, $outputs);
+        if ($missing !== null) {
+            return ['score' => 0.0, 'detail' => ['key' => 'detail_missing_node', 'a' => $missing]];
+        }
+        $sim = new simulator($circuit);
+        $rows = [];
+        $passed = 0;
+        foreach ($expected as $row) {
+            $sim->power_up();
+            foreach ($inputs as $id) {
+                $sim->set_input($id, (int) ($row['in'][$id] ?? 0));
+            }
+            $osc = $sim->settle();
+            $got = [];
+            $ok = !$osc;
+            foreach ($outputs as $id) {
+                $got[$id] = $sim->output($id);
+                $want = $row['out'][$id] ?? 0;
+                $ok = $ok && $got[$id] === $want;
+            }
+            $passed += $ok ? 1 : 0;
+            $rows[] = ['in' => $row['in'] ?? [], 'expected' => $row['out'] ?? [], 'got' => $got, 'passed' => $ok];
+        }
+        $total = count($expected);
+        $score = $total === 0 ? 0.0 : ($passed === $total ? 1.0 : ($partial ? $passed / $total : 0.0));
+        return ['score' => $score, 'detail' => ['key' => 'detail_rows', 'a' => $passed . '/' . $total], 'rows' => $rows];
+    }
+
+    /**
+     * Run clocked steps and compare the expected outputs of each.
+     *
+     * @param array $check the check ['clock', 'outputs', 'steps' => [['set', 'clock', 'expect']]]
+     * @param array $circuit validated circuit
+     * @return array check result
+     */
+    private static function run_sequence(array $check, array $circuit): array {
+        $inputs = $check['clock'] === null ? [] : [$check['clock']];
+        foreach ($check['steps'] as $step) {
+            $inputs = array_merge($inputs, array_map('strval', array_keys($step['set'] ?? [])));
+        }
+        $missing = self::missing_node($circuit, array_values(array_unique($inputs)), $check['outputs']);
+        if ($missing !== null) {
+            return ['score' => 0.0, 'detail' => ['key' => 'detail_missing_node', 'a' => $missing]];
+        }
+        $sim = new simulator($circuit);
+        $sim->power_up();
+        $rows = [];
+        $passed = 0;
+        foreach ($check['steps'] as $step) {
+            foreach ($step['set'] ?? [] as $id => $v) {
+                $sim->set_input((string) $id, (int) $v);
+            }
+            $sim->settle();
+            $clock = $step['clock'] ?? null;
+            if (($clock === 'pulse' || $clock === 'rise') && $check['clock'] !== null) {
+                $sim->set_input($check['clock'], 1);
+                $sim->settle();
+            }
+            if (($clock === 'pulse' || $clock === 'fall') && $check['clock'] !== null) {
+                $sim->set_input($check['clock'], 0);
+                $sim->settle();
+            }
+            $ok = true;
+            $got = [];
+            foreach ($step['expect'] ?? [] as $id => $want) {
+                $got[$id] = $sim->output((string) $id);
+                $ok = $ok && $got[$id] === $want;
+            }
+            $passed += $ok ? 1 : 0;
+            $rows[] = ['in' => $step['set'] ?? [], 'expected' => $step['expect'] ?? [], 'got' => $got, 'passed' => $ok,
+                'clock' => $clock];
+        }
+        $total = count($check['steps']);
+        $score = $total === 0 ? 0.0 : ($passed === $total ? 1.0 : (!empty($check['partial']) ? $passed / $total : 0.0));
+        return ['score' => $score, 'detail' => ['key' => 'detail_rows', 'a' => $passed . '/' . $total], 'rows' => $rows];
+    }
+}

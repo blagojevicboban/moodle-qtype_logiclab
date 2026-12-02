@@ -1,0 +1,15 @@
+{
+  "name": "expr-error-no-assignment",
+  "description": "No equals sign",
+  "circuit": null,
+  "run": {
+    "type": "expr",
+    "text": "Y A",
+    "vars": [
+      "A"
+    ]
+  },
+  "expected": {
+    "error": "syntax"
+  }
+}

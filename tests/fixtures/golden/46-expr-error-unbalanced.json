@@ -1,0 +1,16 @@
+{
+  "name": "expr-error-unbalanced",
+  "description": "Missing parenthesis",
+  "circuit": null,
+  "run": {
+    "type": "expr",
+    "text": "Y = (A & B",
+    "vars": [
+      "A",
+      "B"
+    ]
+  },
+  "expected": {
+    "error": "syntax"
+  }
+}

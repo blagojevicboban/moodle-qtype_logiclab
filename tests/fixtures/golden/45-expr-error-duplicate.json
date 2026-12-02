@@ -1,0 +1,15 @@
+{
+  "name": "expr-error-duplicate",
+  "description": "Same output twice",
+  "circuit": null,
+  "run": {
+    "type": "expr",
+    "text": "Y = A; Y = !A",
+    "vars": [
+      "A"
+    ]
+  },
+  "expected": {
+    "error": "duplicate"
+  }
+}

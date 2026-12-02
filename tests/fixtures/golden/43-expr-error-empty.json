@@ -1,0 +1,15 @@
+{
+  "name": "expr-error-empty",
+  "description": "Empty text",
+  "circuit": null,
+  "run": {
+    "type": "expr",
+    "text": "  ",
+    "vars": [
+      "A"
+    ]
+  },
+  "expected": {
+    "error": "syntax"
+  }
+}

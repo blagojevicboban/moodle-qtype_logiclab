@@ -1,0 +1,32 @@
+{
+  "name": "expr-double-negation",
+  "description": "Nested NOT",
+  "circuit": null,
+  "run": {
+    "type": "expr",
+    "text": "Y = !!A",
+    "vars": [
+      "A"
+    ]
+  },
+  "expected": {
+    "rows": [
+      {
+        "in": {
+          "A": 0
+        },
+        "out": {
+          "Y": 0
+        }
+      },
+      {
+        "in": {
+          "A": 1
+        },
+        "out": {
+          "Y": 1
+        }
+      }
+    ]
+  }
+}

@@ -39,6 +39,9 @@ class runner {
      * @return array result
      */
     public static function run_case(array $case): array {
+        if ($case['run']['type'] === 'expr') {
+            return expression::table($case['run']['text'], $case['run']['vars']);
+        }
         $error = circuit::validate($case['circuit']);
         if ($error !== null) {
             return ['valid' => false, 'error' => $error];

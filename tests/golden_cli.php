@@ -28,6 +28,7 @@
 // phpcs:disable moodle.Files.MoodleInternal.MoodleInternalGlobalState
 
 require_once(__DIR__ . '/../classes/local/circuit.php');
+require_once(__DIR__ . '/../classes/local/expression.php');
 require_once(__DIR__ . '/../classes/local/simulator.php');
 require_once(__DIR__ . '/../classes/local/runner.php');
 

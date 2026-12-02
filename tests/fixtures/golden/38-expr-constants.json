@@ -1,0 +1,32 @@
+{
+  "name": "expr-constants",
+  "description": "Constants 0 and 1",
+  "circuit": null,
+  "run": {
+    "type": "expr",
+    "text": "Y = A & 1 | 0",
+    "vars": [
+      "A"
+    ]
+  },
+  "expected": {
+    "rows": [
+      {
+        "in": {
+          "A": 0
+        },
+        "out": {
+          "Y": 0
+        }
+      },
+      {
+        "in": {
+          "A": 1
+        },
+        "out": {
+          "Y": 1
+        }
+      }
+    ]
+  }
+}
