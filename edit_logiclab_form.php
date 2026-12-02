@@ -23,6 +23,7 @@
  */
 
 use qtype_logiclab\local\circuit;
+use qtype_logiclab\local\dc_simulator;
 use qtype_logiclab\local\verifier;
 
 /**
@@ -78,7 +79,7 @@ class qtype_logiclab_edit_form extends question_edit_form {
     public function validation($fromform, $files) {
         $errors = parent::validation($fromform, $files);
         $start = json_decode($fromform['startcircuit'] ?? '', true);
-        $code = circuit::validate($start);
+        $code = dc_simulator::is_dc($start) ? dc_simulator::validate($start) : circuit::validate($start);
         if (strlen($fromform['startcircuit'] ?? '') > circuit::MAX_BYTES) {
             $errors['startcircuit'] = get_string('error_answer_size', 'qtype_logiclab');
         } else if ($code !== null) {

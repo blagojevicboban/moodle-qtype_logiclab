@@ -39,7 +39,7 @@ class verifier {
     /** @var string[] Known check types. */
     public const CHECK_TYPES = [
         'truth_table', 'boolean_expr', 'sequential_vectors', 'max_gates', 'allowed_gates', 'forbidden_gates',
-        'max_depth', 'no_floating_inputs',
+        'max_depth', 'no_floating_inputs', 'dc_measure',
     ];
 
     /** @var int Largest number of input variables of a truth table. */
@@ -126,6 +126,24 @@ class verifier {
             case 'allowed_gates':
             case 'forbidden_gates':
                 return self::is_id_list($check['types'] ?? null) ? null : $bad;
+            case 'dc_measure':
+                $exps = $check['expectations'] ?? null;
+                if (!is_array($exps) || !array_is_list($exps) || !$exps || count($exps) > 64) {
+                    return $bad;
+                }
+                $nodes = [];
+                foreach ($exps as $exp) {
+                    $metric = is_array($exp) ? ($exp['metric'] ?? '') : '';
+                    if (
+                        !is_string($exp['node'] ?? null)
+                            || !in_array($metric, ['voltage', 'current', 'led_lit', 'led_safe'], true)
+                            || !array_key_exists('expected', $exp)
+                    ) {
+                        return $bad;
+                    }
+                    $nodes[] = $exp['node'];
+                }
+                return self::unknown_node($nodes, $ids, $label);
             default:
                 return null;
         }
@@ -176,13 +194,17 @@ class verifier {
             return $failed + ['error' => ['key' => 'error_answer_size', 'a' => '']];
         }
         $circuit = json_decode($answer, true);
-        $code = circuit::validate($circuit);
+        $isdc = dc_simulator::is_dc($template);
+        $code = $isdc ? dc_simulator::validate($circuit) : circuit::validate($circuit);
         if ($code !== null) {
             return $failed + ['error' => ['key' => 'error_circuit', 'a' => $code]];
         }
-        $tamper = self::check_template($template, $circuit);
+        $tamper = self::check_template($template, $circuit, $isdc);
         if ($tamper !== null) {
             return $failed + ['error' => $tamper];
+        }
+        if ($isdc) {
+            return self::grade_dc($checks, $circuit);
         }
         $analysis = circuit::analyse($circuit);
         $results = [];
@@ -215,9 +237,10 @@ class verifier {
      *
      * @param array $template starting circuit of the question
      * @param array $circuit the submitted circuit
+     * @param bool $isdc true for LogicLab DC mode circuits
      * @return array|null error or null
      */
-    private static function check_template(array $template, array $circuit): ?array {
+    private static function check_template(array $template, array $circuit, bool $isdc = false): ?array {
         $allowed = $template['constraints']['allowedTypes'] ?? null;
         $byid = [];
         foreach ($circuit['nodes'] as $node) {
@@ -226,9 +249,11 @@ class verifier {
                 return ['key' => 'error_forbidden_type', 'a' => $node['type']];
             }
         }
-        foreach ($allowed === null ? [] : flatten::run($circuit)['circuit']['nodes'] as $node) {
-            if (!in_array($node['type'], circuit::NON_GATES, true) && !in_array($node['type'], $allowed, true)) {
-                return ['key' => 'error_forbidden_type', 'a' => $node['type']];
+        if (!$isdc && $allowed !== null) {
+            foreach (flatten::run($circuit)['circuit']['nodes'] as $node) {
+                if (!in_array($node['type'], circuit::NON_GATES, true) && !in_array($node['type'], $allowed, true)) {
+                    return ['key' => 'error_forbidden_type', 'a' => $node['type']];
+                }
             }
         }
         foreach ($template['nodes'] ?? [] as $node) {
@@ -260,9 +285,102 @@ class verifier {
      */
     private static function stable_props(array $node): string {
         $props = $node['props'] ?? [];
-        unset($props['value']);
+        unset($props['value'], $props['closed']);
         ksort($props);
         return json_encode($props);
+    }
+
+    /**
+     * Grade a LogicLab DC mode circuit against its checks.
+     *
+     * @param array $checks question checks
+     * @param array $circuit validated DC circuit
+     * @return array ['fraction' => float, 'error' => null, 'results' => array[], 'gates' => int]
+     */
+    private static function grade_dc(array $checks, array $circuit): array {
+        $solved = dc_simulator::solve($circuit);
+        $count = count(array_filter($circuit['nodes'], static fn($n) => ($n['type'] ?? '') !== 'NOTE'));
+        $results = [];
+        $earned = 0.0;
+        $total = 0.0;
+        foreach ($checks as $i => $check) {
+            $weight = (float) ($check['weight'] ?? 1);
+            $result = self::run_dc_check($check, $circuit, $solved, $count);
+            $result += [
+                'id' => $check['id'] ?? 'C' . ($i + 1),
+                'type' => $check['type'],
+                'label' => $check['label'] ?? '',
+                'weight' => $weight,
+            ];
+            $result['passed'] = $result['score'] >= 1.0;
+            $earned += $weight * $result['score'];
+            $total += $weight;
+            $results[] = $result;
+        }
+        return [
+            'fraction' => $total > 0 ? max(0.0, min(1.0, $earned / $total)) : 0.0,
+            'error' => null,
+            'results' => $results,
+            'gates' => $count,
+        ];
+    }
+
+    /**
+     * Run one check on a solved DC circuit.
+     *
+     * @param array $check check definition
+     * @param array $circuit validated DC circuit
+     * @param array $solved result of dc_simulator::solve()
+     * @param int $count DC component count
+     * @return array ['score' => float, 'detail' => array]
+     */
+    private static function run_dc_check(array $check, array $circuit, array $solved, int $count): array {
+        if ($check['type'] === 'max_gates') {
+            $ok = $count <= $check['max'];
+            return ['score' => $ok ? 1.0 : 0.0, 'detail' => ['key' => 'detail_gates', 'a' => $count . '/' . $check['max']]];
+        }
+        if ($check['type'] === 'allowed_gates' || $check['type'] === 'forbidden_gates') {
+            $used = [];
+            foreach ($circuit['nodes'] as $node) {
+                if (($node['type'] ?? '') === 'NOTE') {
+                    continue;
+                }
+                $listed = in_array($node['type'], $check['types'], true);
+                if (($check['type'] === 'allowed_gates') !== $listed) {
+                    $used[$node['type']] = true;
+                }
+            }
+            $bad = implode(', ', array_keys($used));
+            return [
+                'score' => $used ? 0.0 : 1.0,
+                'detail' => $used ? ['key' => 'detail_types_bad', 'a' => $bad] : ['key' => 'detail_types_ok', 'a' => ''],
+            ];
+        }
+        if ($solved['status'] !== 'ok') {
+            return ['score' => 0.0, 'detail' => ['key' => 'detail_dc_' . $solved['status'], 'a' => '']];
+        }
+        $defaulttol = isset($check['tolerance']) && is_numeric($check['tolerance']) ? (float) $check['tolerance'] : 0.01;
+        $exps = $check['expectations'] ?? [];
+        $passed = 0;
+        foreach ($exps as $exp) {
+            $id = $exp['node'];
+            $metric = $exp['metric'];
+            $tol = isset($exp['tolerance']) && is_numeric($exp['tolerance']) ? (float) $exp['tolerance'] : $defaulttol;
+            $ok = false;
+            if ($metric === 'voltage' && array_key_exists($id, $solved['voltages'])) {
+                $ok = abs($solved['voltages'][$id] - (float) $exp['expected']) <= $tol;
+            } else if ($metric === 'current' && array_key_exists($id, $solved['currents'])) {
+                $ok = abs($solved['currents'][$id] - (float) $exp['expected']) <= $tol;
+            } else if ($metric === 'led_lit' && isset($solved['leds'][$id])) {
+                $ok = $solved['leds'][$id]['lit'] === (bool) $exp['expected'];
+            } else if ($metric === 'led_safe' && isset($solved['leds'][$id])) {
+                $ok = (!$solved['leds'][$id]['overcurrent']) === (bool) $exp['expected'];
+            }
+            $passed += $ok ? 1 : 0;
+        }
+        $total = count($exps);
+        $score = $total === 0 ? 0.0 : ($passed === $total ? 1.0 : (!empty($check['partial']) ? $passed / $total : 0.0));
+        return ['score' => $score, 'detail' => ['key' => 'detail_dc_measures', 'a' => $passed . '/' . $total]];
     }
 
     /**

@@ -1,0 +1,39 @@
+{
+  "name": "invalid-self-wire",
+  "description": "Wire connecting a pin to itself is rejected with bad_pin",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "SelfWire",
+      "mode": "dc"
+    },
+    "nodes": [
+      {
+        "id": "r1",
+        "type": "DC_RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 1000
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "DC_GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "r1:a",
+        "to": "r1:a"
+      }
+    ]
+  },
+  "run": {
+    "type": "validate"
+  },
+  "expected": {
+    "valid": false,
+    "error": "bad_pin"
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "name": "invalid-resistance",
+  "description": "Zero or negative resistance is rejected with bad_prop",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "BadR",
+      "mode": "dc"
+    },
+    "nodes": [
+      {
+        "id": "r1",
+        "type": "DC_RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 0
+        }
+      },
+      {
+        "id": "gnd",
+        "type": "DC_GROUND"
+      }
+    ],
+    "wires": []
+  },
+  "run": {
+    "type": "validate"
+  },
+  "expected": {
+    "valid": false,
+    "error": "bad_prop"
+  }
+}

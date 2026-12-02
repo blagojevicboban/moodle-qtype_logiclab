@@ -37,6 +37,7 @@ namespace {
     require_once(__DIR__ . '/../classes/local/macros.php');
     require_once(__DIR__ . '/../classes/local/expression.php');
     require_once(__DIR__ . '/../classes/local/simulator.php');
+    require_once(__DIR__ . '/../classes/local/dc_simulator.php');
     require_once(__DIR__ . '/../classes/local/verifier.php');
 
     /**

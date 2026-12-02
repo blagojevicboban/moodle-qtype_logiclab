@@ -338,4 +338,59 @@ final class verifier_test extends \basic_testcase {
         $expr = [['type' => 'boolean_expr', 'expr' => 'S = A &', 'inputs' => ['A' => 'a'], 'outputs' => ['S' => 's']]];
         $this->assertSame('error_expression_syntax', verifier::validate_checks($expr, $template)['key']);
     }
+
+    /**
+     * LogicLab DC mode grading: Ohm's law, LED safety, short circuit and tampering on locked sources.
+     */
+    public function test_dc_mode_grading(): void {
+        $template = [
+            'schema' => 'logiclab-v1',
+            'meta' => ['title' => 'DC LED', 'mode' => 'dc'],
+            'nodes' => [
+                ['id' => 'v1', 'type' => 'DC_SOURCE', 'locked' => true, 'props' => ['voltage' => 5]],
+                ['id' => 'd1', 'type' => 'DC_LED', 'locked' => true, 'props' => ['vf' => 2, 'rOn' => 20, 'maxCurrent' => 0.03]],
+                ['id' => 'gnd', 'type' => 'DC_GROUND', 'locked' => true],
+            ],
+            'wires' => [],
+        ];
+        $checks = [[
+            'type' => 'dc_measure',
+            'partial' => true,
+            'expectations' => [
+                ['node' => 'd1', 'metric' => 'led_lit', 'expected' => true],
+                ['node' => 'd1', 'metric' => 'led_safe', 'expected' => true],
+                ['node' => 'v1', 'metric' => 'current', 'expected' => 0.017647, 'tolerance' => 0.002],
+            ],
+        ]];
+        $this->assertNull(verifier::validate_checks($checks, $template));
+
+        // Good answer: 150 Ohm resistor in series.
+        $good = $template;
+        $good['nodes'][] = ['id' => 'r1', 'type' => 'DC_RESISTOR', 'props' => ['resistance' => 150]];
+        $good['wires'] = [
+            ['id' => 'w1', 'from' => 'v1:p', 'to' => 'r1:a'],
+            ['id' => 'w2', 'from' => 'r1:b', 'to' => 'd1:a'],
+            ['id' => 'w3', 'from' => 'd1:k', 'to' => 'v1:n'],
+            ['id' => 'w4', 'from' => 'v1:n', 'to' => 'gnd:gnd'],
+        ];
+        $rep = verifier::grade($template, $checks, json_encode($good));
+        $this->assertNull($rep['error']);
+        $this->assertEquals(1.0, $rep['fraction']);
+
+        // Overcurrent: LED wired directly without resistor -> lit=true, safe=false, current=0.15 -> 1/3 partial.
+        $over = $template;
+        $over['wires'] = [
+            ['id' => 'w1', 'from' => 'v1:p', 'to' => 'd1:a'],
+            ['id' => 'w2', 'from' => 'd1:k', 'to' => 'v1:n'],
+            ['id' => 'w3', 'from' => 'v1:n', 'to' => 'gnd:gnd'],
+        ];
+        $repover = verifier::grade($template, $checks, json_encode($over));
+        $this->assertEqualsWithDelta(1 / 3, $repover['fraction'], 0.001);
+
+        // Tampering: changing locked DC_SOURCE voltage is rejected.
+        $tampered = $good;
+        $tampered['nodes'][0]['props']['voltage'] = 3;
+        $reptamp = verifier::grade($template, $checks, json_encode($tampered));
+        $this->assertSame('error_locked_node', $reptamp['error']['key']);
+    }
 }

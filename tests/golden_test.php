@@ -16,6 +16,7 @@
 
 namespace qtype_logiclab;
 
+use qtype_logiclab\local\dc_simulator;
 use qtype_logiclab\local\runner;
 
 /**
@@ -26,6 +27,7 @@ use qtype_logiclab\local\runner;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \qtype_logiclab\local\runner
  * @covers     \qtype_logiclab\local\simulator
+ * @covers     \qtype_logiclab\local\dc_simulator
  * @covers     \qtype_logiclab\local\expression
  */
 final class golden_test extends \basic_testcase {
@@ -38,6 +40,18 @@ final class golden_test extends \basic_testcase {
         foreach ($files as $file) {
             $case = json_decode(file_get_contents($file), true);
             $this->assertEquals($this->canon($case['expected']), $this->canon(runner::run_case($case)), basename($file));
+        }
+    }
+
+    /**
+     * Every case of the DC golden corpus gives the expected result.
+     */
+    public function test_dc_golden_corpus(): void {
+        $files = glob(__DIR__ . '/fixtures/golden-dc/*.json');
+        $this->assertGreaterThan(15, count($files));
+        foreach ($files as $file) {
+            $case = json_decode(file_get_contents($file), true);
+            $this->assertEquals($this->canon($case['expected']), $this->canon(dc_simulator::run_case($case)), basename($file));
         }
     }
 

@@ -1,0 +1,25 @@
+{
+  "name": "invalid-digital-in-dc",
+  "description": "Digital gate is rejected in a DC circuit",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "BadType",
+      "mode": "dc"
+    },
+    "nodes": [
+      {
+        "id": "g1",
+        "type": "AND"
+      }
+    ],
+    "wires": []
+  },
+  "run": {
+    "type": "validate"
+  },
+  "expected": {
+    "valid": false,
+    "error": "unknown_type"
+  }
+}

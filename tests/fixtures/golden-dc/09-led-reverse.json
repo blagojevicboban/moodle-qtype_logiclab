@@ -1,0 +1,84 @@
+{
+  "name": "led-reverse",
+  "description": "Reverse-biased LED blocks current",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "LedRev",
+      "mode": "dc"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "DC_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 5
+        }
+      },
+      {
+        "id": "r1",
+        "type": "DC_RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 150
+        }
+      },
+      {
+        "id": "d1",
+        "type": "DC_LED",
+        "label": "D1",
+        "props": {}
+      },
+      {
+        "id": "gnd",
+        "type": "DC_GROUND"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "d1:k"
+      },
+      {
+        "id": "w3",
+        "from": "d1:a",
+        "to": "v1:n"
+      },
+      {
+        "id": "w4",
+        "from": "v1:n",
+        "to": "gnd:gnd"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "ok",
+    "voltages": {
+      "v1": 5,
+      "r1": 0,
+      "d1": -5
+    },
+    "currents": {
+      "v1": 0,
+      "r1": 0,
+      "d1": 0
+    },
+    "leds": {
+      "d1": {
+        "on": false,
+        "lit": false,
+        "overcurrent": false
+      }
+    }
+  }
+}

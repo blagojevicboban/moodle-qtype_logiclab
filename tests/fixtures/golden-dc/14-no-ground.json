@@ -1,0 +1,50 @@
+{
+  "name": "no-ground",
+  "description": "Circuit without DC_GROUND returns status no_ground",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "NoGnd",
+      "mode": "dc"
+    },
+    "nodes": [
+      {
+        "id": "v1",
+        "type": "DC_SOURCE",
+        "label": "V1",
+        "props": {
+          "voltage": 5
+        }
+      },
+      {
+        "id": "r1",
+        "type": "DC_RESISTOR",
+        "label": "R1",
+        "props": {
+          "resistance": 1000
+        }
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "v1:p",
+        "to": "r1:a"
+      },
+      {
+        "id": "w2",
+        "from": "r1:b",
+        "to": "v1:n"
+      }
+    ]
+  },
+  "run": {
+    "type": "solve"
+  },
+  "expected": {
+    "status": "no_ground",
+    "voltages": {},
+    "currents": {},
+    "leds": {}
+  }
+}
