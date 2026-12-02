@@ -57,7 +57,7 @@ class circuit {
     /** @var string[] Sequential elements. */
     public const SEQUENTIAL = ['D_FF', 'T_FF', 'JK_FF', 'SR_LATCH'];
     /** @var string[] Node types that are not counted as gates. */
-    public const NON_GATES = ['INPUT', 'CLOCK', 'OUTPUT', 'CONST_0', 'CONST_1', 'PROBE', 'TUNNEL', 'NOTE'];
+    public const NON_GATES = ['INPUT', 'CLOCK', 'OUTPUT', 'SEVEN_SEG', 'CONST_0', 'CONST_1', 'PROBE', 'TUNNEL', 'NOTE'];
     /** @var string[] Input pins that read 0 when unconnected. */
     public const OPTIONAL_PINS = ['SET', 'RESET'];
 
@@ -82,6 +82,9 @@ class circuit {
         }
         if ($type === 'OUTPUT') {
             return ['inputs' => ['in'], 'outputs' => []];
+        }
+        if ($type === 'SEVEN_SEG') {
+            return ['inputs' => ['a', 'b', 'c', 'd', 'e', 'f', 'g'], 'outputs' => []];
         }
         if (in_array($type, self::GATES, true)) {
             $n = (int) ($node['props']['inputs'] ?? 2);

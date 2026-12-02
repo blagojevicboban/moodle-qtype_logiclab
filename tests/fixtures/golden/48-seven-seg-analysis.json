@@ -1,0 +1,65 @@
+{
+  "name": "seven-seg-analysis",
+  "description": "The display is not a gate; its four unwired segments are floating",
+  "circuit": {
+    "schema": "logiclab-v1",
+    "meta": {
+      "title": "Seven-segment display"
+    },
+    "nodes": [
+      {
+        "id": "a",
+        "type": "INPUT",
+        "label": "A",
+        "props": {
+          "value": 0
+        }
+      },
+      {
+        "id": "n",
+        "type": "NOT",
+        "props": {}
+      },
+      {
+        "id": "d",
+        "type": "SEVEN_SEG"
+      }
+    ],
+    "wires": [
+      {
+        "id": "w1",
+        "from": "a:out",
+        "to": "d:a"
+      },
+      {
+        "id": "w2",
+        "from": "a:out",
+        "to": "n:in0"
+      },
+      {
+        "id": "w3",
+        "from": "n:out",
+        "to": "d:b"
+      },
+      {
+        "id": "w4",
+        "from": "n:out",
+        "to": "d:c"
+      }
+    ]
+  },
+  "run": {
+    "type": "analysis"
+  },
+  "expected": {
+    "valid": true,
+    "gates": 1,
+    "depth": 1,
+    "floating": [
+      "d:d",
+      "d:e",
+      "d:f",
+      "d:g"
+    ]
+  }
+}
