@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.1 - 2026-12-05 (stable)
+- New question type icon (a logic gate), different from NetLab and ElectroLab.
+
 ## 0.3.0
 
 - The verifier builds the ALU, RAM and ROM blocks; golden corpus 99 cases.
