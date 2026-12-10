@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.2 - 2026-12-10 (stable)
+
+- Added the help string of the question type, so that the question edit form no longer shows a debugging notice when developer debugging is on (reviewer issue: missing language string pluginname_help).
+
 ## 0.3.1 - 2026-12-05 (stable)
 - New question type icon (a logic gate), different from NetLab and ElectroLab.
 

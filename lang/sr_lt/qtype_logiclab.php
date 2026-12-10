@@ -89,6 +89,7 @@ $string['logiclabheader'] = 'LogicLab kolo';
 $string['noresponse'] = 'Kolo nije predato.';
 $string['pleasebuildcircuit'] = 'Nacrtajte kolo.';
 $string['pluginname'] = 'LogicLab kolo';
+$string['pluginname_help'] = 'Student crta, dopunjava ili popravlja kolo digitalne logike u pregledaču. Server ga proverava prema tablici istinitosti, izrazima, taktovanim nizovima i pravilima o strukturi.';
 $string['pluginnameadding'] = 'Dodavanje LogicLab pitanja sa kolom';
 $string['pluginnameediting'] = 'Izmena LogicLab pitanja sa kolom';
 $string['pluginnamesummary'] = 'Student crta, dopunjava ili popravlja kolo digitalne logike. Server ga proverava prema tablici istinitosti, izrazima, taktovanim nizovima i pravilima o strukturi.';

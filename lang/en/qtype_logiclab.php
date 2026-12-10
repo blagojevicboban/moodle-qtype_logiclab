@@ -89,6 +89,7 @@ $string['logiclabheader'] = 'LogicLab circuit';
 $string['noresponse'] = 'No circuit submitted.';
 $string['pleasebuildcircuit'] = 'Please build the circuit.';
 $string['pluginname'] = 'LogicLab circuit';
+$string['pluginname_help'] = 'The student builds, completes or repairs a digital logic circuit in the browser. The server checks it against a truth table, expressions, clocked sequences and structure rules.';
 $string['pluginnameadding'] = 'Adding a LogicLab circuit question';
 $string['pluginnameediting'] = 'Editing a LogicLab circuit question';
 $string['pluginnamesummary'] = 'The student builds, completes or repairs a digital logic circuit. The server checks it against a truth table, expressions, clocked sequences and structure rules.';
