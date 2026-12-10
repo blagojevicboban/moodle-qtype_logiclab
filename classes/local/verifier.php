@@ -199,6 +199,14 @@ class verifier {
         if ($code !== null) {
             return $failed + ['error' => ['key' => 'error_circuit', 'a' => $code]];
         }
+        if (!$isdc) {
+            // The definitions of the integrated circuits the teacher locked come from the question, not from the answer.
+            $circuit = self::restore_locked_ics($template, $circuit);
+            $code = circuit::validate($circuit);
+            if ($code !== null) {
+                return $failed + ['error' => ['key' => 'error_circuit', 'a' => $code]];
+            }
+        }
         $tamper = self::check_template($template, $circuit, $isdc);
         if ($tamper !== null) {
             return $failed + ['error' => $tamper];
@@ -230,6 +238,45 @@ class verifier {
             'results' => $results,
             'gates' => $analysis['gates'],
         ];
+    }
+
+    /**
+     * Put the definitions of the locked integrated circuits of the template into the submitted circuit.
+     *
+     * A locked SUBCIRCUIT node is compared with the template by its type and properties only, and the properties name the
+     * definition (the key ic). Without this step a student could keep the locked node and send another definition under the
+     * same key. The definitions used inside a locked definition are restored too.
+     *
+     * @param array $template starting circuit of the question
+     * @param array $circuit the submitted circuit
+     * @return array the submitted circuit with the template definitions of the locked integrated circuits
+     */
+    private static function restore_locked_ics(array $template, array $circuit): array {
+        $defs = is_array($template['ics'] ?? null) ? $template['ics'] : [];
+        $pending = [];
+        foreach ($template['nodes'] ?? [] as $node) {
+            if (!empty($node['locked']) && ($node['type'] ?? '') === 'SUBCIRCUIT') {
+                $pending[] = (string) ($node['props']['ic'] ?? '');
+            }
+        }
+        $done = [];
+        while ($pending) {
+            $key = array_pop($pending);
+            if ($key === '' || isset($done[$key]) || !isset($defs[$key]) || !is_array($defs[$key])) {
+                continue;
+            }
+            $done[$key] = true;
+            if (!is_array($circuit['ics'] ?? null)) {
+                $circuit['ics'] = [];
+            }
+            $circuit['ics'][$key] = $defs[$key];
+            foreach ($defs[$key]['nodes'] ?? [] as $inner) {
+                if (($inner['type'] ?? '') === 'SUBCIRCUIT') {
+                    $pending[] = (string) ($inner['props']['ic'] ?? '');
+                }
+            }
+        }
+        return $circuit;
     }
 
     /**

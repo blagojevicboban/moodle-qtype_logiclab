@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.3 - 2026-12-10 (stable)
+
+- Grading takes the definitions of the locked integrated circuits from the question, including the circuits used inside them, not from the submitted answer (finding of the plugin review).
+
 ## 0.3.2 - 2026-12-10 (stable)
 
 - Added the help string of the question type, so that the question edit form no longer shows a debugging notice when developer debugging is on (reviewer issue: missing language string pluginname_help).

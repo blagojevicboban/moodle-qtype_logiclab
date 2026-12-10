@@ -220,6 +220,46 @@ final class verifier_test extends \basic_testcase {
     }
 
     /**
+     * The definition of a locked integrated circuit comes from the question: a changed copy in the answer is ignored.
+     */
+    public function test_locked_integrated_circuit_definition_comes_from_the_template(): void {
+        $definition = function (string $type): array {
+            return [
+                'schema' => 'logiclab-v1',
+                'nodes' => [
+                    ['id' => 'i0', 'type' => 'INPUT'], ['id' => 'i1', 'type' => 'INPUT'], ['id' => 'g', 'type' => $type],
+                    ['id' => 'y', 'type' => 'OUTPUT'],
+                ],
+                'wires' => [
+                    ['id' => 'v1', 'from' => 'i0:out', 'to' => 'g:in0'], ['id' => 'v2', 'from' => 'i1:out', 'to' => 'g:in1'],
+                    ['id' => 'v3', 'from' => 'g:out', 'to' => 'y:in'],
+                ],
+            ];
+        };
+        $circuit = $this->half_adder();
+        $circuit['nodes'][2] = ['id' => 'x', 'type' => 'SUBCIRCUIT', 'locked' => true, 'props' => ['ic' => 'SUMBIT', 'pins' => [
+            'inputs' => ['i0', 'i1'], 'outputs' => ['y'], 'widths' => ['i0' => 1, 'i1' => 1, 'y' => 1]]]];
+        $circuit['wires'][0]['to'] = 'x:i0';
+        $circuit['wires'][1]['to'] = 'x:i1';
+        $circuit['wires'][4]['from'] = 'x:y';
+        $template = $circuit;
+        $template['ics'] = ['SUMBIT' => $definition('XOR')];
+        $checks = [['type' => 'truth_table', 'inputs' => ['a', 'b'], 'outputs' => ['s', 'k'],
+            'expected' => $this->expected_rows(), 'weight' => 1]];
+
+        $honest = $circuit;
+        $honest['ics'] = ['SUMBIT' => $definition('XOR')];
+        $this->assertSame(1.0, verifier::grade($template, $checks, json_encode($honest))['fraction']);
+
+        // The locked node is kept, but the definition under its key is another circuit (an OR gate): it is not used.
+        $forged = $circuit;
+        $forged['ics'] = ['SUMBIT' => $definition('OR')];
+        $report = verifier::grade($template, $checks, json_encode($forged));
+        $this->assertNull($report['error']);
+        $this->assertSame(1.0, $report['fraction']);
+    }
+
+    /**
      * Too large an answer is refused before it is parsed.
      */
     public function test_size_limit(): void {
