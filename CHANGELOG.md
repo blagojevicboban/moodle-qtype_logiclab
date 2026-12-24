@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.5 - 2026-12-24 (stable)
+- Fixed: hints are saved, and the edit form shows the saved feedback and hints again.
+
 ## 0.3.4 - 2026-12-24 (stable)
 - Fixed: LogicLab questions can be imported from and exported to Moodle XML (the combined feedback broke the import).
 
