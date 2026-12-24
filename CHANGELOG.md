@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.3.4 - 2026-12-24 (stable)
+- Fixed: LogicLab questions can be imported from and exported to Moodle XML (the combined feedback broke the import).
+
 ## 0.3.3 - 2026-12-10 (stable)
 
 - Grading takes the definitions of the locked integrated circuits from the question, including the circuits used inside them, not from the submitted answer (finding of the plugin review).
