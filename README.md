@@ -18,3 +18,12 @@ golden corpus; refresh it with `cp -r ../moodle-filter_logiclab/tests/fixtures/g
 Tests without Moodle: `php tests/golden_cli.php tests/fixtures/golden` and `php tests/verifier_cli.php`. With Moodle PHPUnit:
 suite `qtype_logiclab_testsuite`. The Moodle CI job runs when the repository variable `LOGICLAB_MOODLE_CI` is `true`
 (set it when `filter_logiclab` is public).
+
+## Support the project
+
+This plugin is free and open source, and every feature in it stays free. If it is useful in your teaching, you can support its development:
+
+- [Sponsor on GitHub](https://github.com/sponsors/blagojevicboban)
+- [Donate via PayPal](https://paypal.me/blagojevicboban)
+
+A donation is voluntary. It does not unlock features or buy support. Bug reports and ideas are just as welcome in the issue tracker of this repository.
