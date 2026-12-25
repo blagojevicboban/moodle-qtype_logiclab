@@ -1,5 +1,7 @@
 # moodle-qtype_logiclab
 
+**Website:** [LogicLab on CodeLab Edu](https://codelabedu.com/logic-circuit-simulator-moodle) · [playground](https://codelabedu.com/play-logiclab) · [free question packs](https://codelabedu.com/packs)
+
 LogicLab question type: the student builds, completes or repairs a digital logic circuit and the **server** grades it.
 Part of the LogicLab family (`filter_logiclab`, `tiny_logiclab`, `qtype_logiclab`).
 
