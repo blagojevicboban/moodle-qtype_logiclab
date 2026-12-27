@@ -17,14 +17,14 @@
 {{!
     @template qtype_logiclab/checklist
 
-    The checks of a question as a list with a remove button for each.
+    The checks of a question as a list with a remove button for each, and an edit button for the types that have a form.
 
     Example context (json):
     {
         "hasChecks": true,
         "checks": [
-            {"index": 0, "typeLabel": "Truth table", "label": "S = A ^ B", "weight": 2},
-            {"index": 1, "typeLabel": "Maximum number of gates", "label": "5", "weight": 1}
+            {"index": 0, "typeLabel": "Truth table", "label": "S = A ^ B", "weight": 2, "editable": false},
+            {"index": 1, "typeLabel": "Maximum number of gates", "label": "5", "weight": 1, "editable": false}
         ]
     }
 }}
@@ -34,6 +34,7 @@
     {{#checks}}
     <li class="d-flex align-items-center mb-1">
         <span class="flex-grow-1"><strong>{{typeLabel}}</strong>: {{label}} ({{weight}})</span>
+        {{#editable}}<button type="button" class="btn btn-outline-secondary btn-sm mr-1 me-1" data-action="edit-check" data-index="{{index}}">{{#str}} edit, core {{/str}}</button>{{/editable}}
         <button type="button" class="btn btn-outline-danger btn-sm" data-action="remove-check" data-index="{{index}}">{{#str}} builder_remove, qtype_logiclab {{/str}}</button>
     </li>
     {{/checks}}

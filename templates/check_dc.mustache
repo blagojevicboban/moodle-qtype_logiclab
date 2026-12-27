@@ -1,0 +1,78 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template qtype_logiclab/check_dc
+
+    Form of a dc_measure check: a table with one row for every measurement.
+
+    Context variables required for this template:
+    * label - name of the check, editing - a saved check is changed
+    * rows - measurements with index, number, nodes, metrics, unit, expected and tolerance; yesno - the answer is yes or no, yes - it is yes
+
+    Example context (json):
+    {
+        "label": "LED is lit", "editing": false,
+        "rows": [{
+            "index": 0, "number": 1, "yesno": false, "yes": false, "unit": "mA", "expected": "15", "tolerance": "1",
+            "nodes": [{"id": "d1", "name": "D1 (LED)", "selected": true}],
+            "metrics": [{"value": "current", "text": "Current", "selected": true}]
+        }]
+    }
+}}
+<div class="border rounded p-2 mt-2" role="group" aria-label="{{#str}} check_dc_measure, qtype_logiclab {{/str}}">
+    <p class="mb-1"><strong>{{#str}} check_dc_measure, qtype_logiclab {{/str}}</strong></p>
+    <p class="small text-muted mb-2">{{#str}} builder_dc_help, qtype_logiclab {{/str}}</p>
+    <label class="d-block small mb-2">{{#str}} builder_check_label, qtype_logiclab {{/str}}
+        <input type="text" class="form-control form-control-sm" data-field="check-label" maxlength="200" value="{{label}}">
+    </label>
+    <div class="table-responsive">
+        <table class="table table-sm table-bordered w-auto mb-0">
+            <thead>
+                <tr>
+                    <th scope="col">{{#str}} builder_component, qtype_logiclab {{/str}}</th>
+                    <th scope="col">{{#str}} builder_metric, qtype_logiclab {{/str}}</th>
+                    <th scope="col">{{#str}} builder_expected, qtype_logiclab {{/str}}</th>
+                    <th scope="col">{{#str}} builder_tolerance, qtype_logiclab {{/str}}</th>
+                    <th scope="col"><span class="sr-only visually-hidden">{{#str}} builder_remove, qtype_logiclab {{/str}}</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#rows}}
+                <tr>
+                    <td><select class="custom-select custom-select-sm form-select form-select-sm w-auto" data-field="node" data-index="{{index}}" aria-label="{{#str}} builder_component, qtype_logiclab {{/str}} {{number}}">{{#nodes}}<option value="{{id}}"{{#selected}} selected{{/selected}}>{{name}}</option>{{/nodes}}</select></td>
+                    <td><select class="custom-select custom-select-sm form-select form-select-sm w-auto" data-field="metric" data-index="{{index}}" aria-label="{{#str}} builder_metric, qtype_logiclab {{/str}} {{number}}">{{#metrics}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{text}}</option>{{/metrics}}</select></td>
+                    {{#yesno}}
+                    <td><select class="custom-select custom-select-sm form-select form-select-sm w-auto" data-field="yesno" data-index="{{index}}" aria-label="{{#str}} builder_expected, qtype_logiclab {{/str}} {{number}}"><option value="1"{{#yes}} selected{{/yes}}>{{#str}} yes, core {{/str}}</option><option value="0"{{^yes}} selected{{/yes}}>{{#str}} no, core {{/str}}</option></select></td>
+                    <td></td>
+                    {{/yesno}}
+                    {{^yesno}}
+                    <td><span class="d-flex align-items-center"><input type="number" step="any" size="8" class="form-control form-control-sm" data-field="expected" data-index="{{index}}" value="{{expected}}" aria-label="{{#str}} builder_expected, qtype_logiclab {{/str}} {{number}} ({{unit}})"><span class="ml-1 ms-1">{{unit}}</span></span></td>
+                    <td><span class="d-flex align-items-center"><span class="mr-1 me-1">&plusmn;</span><input type="number" step="any" size="8" class="form-control form-control-sm" data-field="tolerance" data-index="{{index}}" value="{{tolerance}}" aria-label="{{#str}} builder_tolerance, qtype_logiclab {{/str}} {{number}} ({{unit}})"><span class="ml-1 ms-1">{{unit}}</span></span></td>
+                    {{/yesno}}
+                    <td><button type="button" class="btn btn-outline-danger btn-sm" data-action="form-remove-row" data-index="{{index}}" aria-label="{{#str}} builder_remove, qtype_logiclab {{/str}} {{number}}">&times;</button></td>
+                </tr>
+                {{/rows}}
+            </tbody>
+        </table>
+    </div>
+    <div class="mt-2">
+        <button type="button" class="btn btn-secondary btn-sm" data-action="form-add-row">{{#str}} builder_add_measure, qtype_logiclab {{/str}}</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-action="form-fill">{{#str}} builder_fill, qtype_logiclab {{/str}}</button>
+        <button type="button" class="btn btn-primary btn-sm" data-action="form-save">{{#editing}}{{#str}} builder_save_check, qtype_logiclab {{/str}}{{/editing}}{{^editing}}{{#str}} builder_add_check, qtype_logiclab {{/str}}{{/editing}}</button>
+        <button type="button" class="btn btn-link btn-sm" data-action="form-cancel">{{#str}} cancel, core {{/str}}</button>
+    </div>
+</div>

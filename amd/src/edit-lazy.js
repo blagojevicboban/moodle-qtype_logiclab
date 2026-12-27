@@ -33,6 +33,7 @@ import {autoLayout} from 'filter_logiclab/ui/layout-lazy';
 import {expressionTable} from 'filter_logiclab/engine/expression-lazy';
 import {buildTable} from 'filter_logiclab/engine/analyzer-lazy';
 import {evaluateChecks} from 'qtype_logiclab/checks-lazy';
+import {CheckForms, FORM_TYPES} from 'qtype_logiclab/checkforms-lazy';
 
 const STRUCTURAL = [
     {value: 'max_gates', number: true},
@@ -52,6 +53,9 @@ const KEYS = [
     'check_allowed_gates', 'check_forbidden_gates', 'check_no_floating_inputs', 'check_dc_measure',
     'builder_error_expr', 'builder_error_table', 'builder_error_labels', 'builder_error_number',
     'builder_test_pass', 'builder_test_fail', 'builder_test_summary',
+    'builder_error_sequence', 'builder_error_dc', 'builder_error_fill', 'builder_error_expected', 'builder_error_measure',
+    'builder_clock_pulse', 'builder_clock_rise', 'builder_clock_fall',
+    'builder_metric_voltage', 'builder_metric_current', 'builder_metric_led_lit', 'builder_metric_led_safe',
 ];
 
 /**
@@ -117,12 +121,16 @@ export async function init() {
         start = autoLayout(start);
     }
 
+    let forms = null;
     const workspace = new Workspace(q('[data-region="board"]'), {
         circuit: start,
         lockable: true,
         showPresets: true,
         onChange: (circuit) => {
             startEl.value = JSON.stringify(circuit, null, 1);
+            if (forms) {
+                forms.boardChanged();
+            }
         },
     });
     await workspace.ready;
@@ -184,6 +192,7 @@ export async function init() {
                 typeLabel: texts['check_' + c.type] || c.type,
                 label: c.label || (c.param !== undefined ? String(c.param) : ''),
                 weight: c.weight || 1,
+                editable: FORM_TYPES.includes(c.type),
             })),
         };
         const rendered = await Templates.renderForPromise('qtype_logiclab/checklist', context);
@@ -192,7 +201,7 @@ export async function init() {
     const nextId = () => 'C' + (checks.reduce((max, c) => Math.max(max, Number((c.id || '').slice(1)) || 0), 0) + 1);
     const common = () => ({
         id: nextId(),
-        weight: Math.max(1, Number(q('[data-field="weight"]').value) || 1),
+        weight: Math.abs(Number(q('[data-field="weight"]').value)) || 1,
         ...(q('[data-field="partial"]').checked ? {partial: true} : {}),
     });
     const labels = (circuit) => {
@@ -210,6 +219,34 @@ export async function init() {
         return result;
     };
 
+    forms = new CheckForms({
+        region: q('[data-region="check-form"]'),
+        texts,
+        showError,
+        getCircuit: () => workspace.getCircuit(),
+        isValid: (circuit) => validateCircuit(circuit) === null,
+        save: (check, index) => {
+            if (index === null) {
+                checks.push({...common(), ...check});
+            } else {
+                const old = Object.assign({}, checks[index]);
+                delete old.partial;
+                checks[index] = {...old, ...common(), id: old.id || nextId(), ...check};
+            }
+            renderChecks();
+        },
+    });
+    const openForm = (button) => {
+        if (button.dataset.action === 'open-form') {
+            forms.open(button.dataset.type);
+            return;
+        }
+        const check = checks[Number(button.dataset.index)];
+        q('[data-field="weight"]').value = check.weight || 1;
+        q('[data-field="partial"]').checked = Boolean(check.partial);
+        forms.edit(check, Number(button.dataset.index));
+    };
+
     host.addEventListener('click', (e) => {
         const button = e.target.closest('[data-action]');
         if (!button) {
@@ -217,8 +254,13 @@ export async function init() {
         }
         showError('');
         const circuit = workspace.getCircuit();
+        if (['open-form', 'edit-check'].includes(button.dataset.action)) {
+            openForm(button);
+            return;
+        }
         if (button.dataset.action === 'remove-check') {
             checks.splice(Number(button.dataset.index), 1);
+            forms.close();
         } else if (button.dataset.action === 'test-checks') {
             renderTestResults(evaluateChecks(circuit, checks));
             return;
@@ -303,6 +345,7 @@ export async function init() {
         const parsed = parseOr(checksEl.value, null);
         if (Array.isArray(parsed)) {
             checks = parsed;
+            forms.close();
             renderChecks();
         }
     });

@@ -1,0 +1,88 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template qtype_logiclab/check_sequence
+
+    Form of a sequential_vectors check: a table with one row for every step.
+
+    Context variables required for this template:
+    * label - name of the check, editing - a saved check is changed
+    * clocks - nodes that can be the clock, hasclock - one of them is chosen
+    * inputs, outputs - columns, with their numbers inputcount and outputcount; hasinputs - there are input columns
+    * steps - rows with index, number, inputs, clock and outputs; every field has a list of options
+
+    Example context (json):
+    {
+        "label": "Toggle", "editing": false, "hasclock": true, "hasinputs": true, "inputcount": 1, "outputcount": 1,
+        "clocks": [{"id": "clk", "name": "CLK", "selected": true}],
+        "inputs": [{"id": "d", "name": "D"}],
+        "outputs": [{"id": "q", "name": "Q"}],
+        "steps": [{
+            "index": 0, "number": 1,
+            "inputs": [{"id": "d", "name": "D", "options": [{"value": "1", "text": "1", "selected": true}]}],
+            "clock": [{"value": "pulse", "text": "Pulse", "selected": true}],
+            "outputs": [{"id": "q", "name": "Q", "options": [{"value": "1", "text": "1", "selected": true}]}]
+        }]
+    }
+}}
+<div class="border rounded p-2 mt-2" role="group" aria-label="{{#str}} check_sequential_vectors, qtype_logiclab {{/str}}">
+    <p class="mb-1"><strong>{{#str}} check_sequential_vectors, qtype_logiclab {{/str}}</strong></p>
+    <p class="small text-muted mb-2">{{#str}} builder_sequence_help, qtype_logiclab {{/str}}</p>
+    <label class="d-block small mb-2">{{#str}} builder_check_label, qtype_logiclab {{/str}}
+        <input type="text" class="form-control form-control-sm" data-field="check-label" maxlength="200" value="{{label}}">
+    </label>
+    <label class="d-block small mb-2">{{#str}} builder_clock_node, qtype_logiclab {{/str}}
+        <select class="custom-select custom-select-sm form-select form-select-sm" data-field="clock-node">
+            <option value="">{{#str}} none, core {{/str}}</option>
+            {{#clocks}}<option value="{{id}}"{{#selected}} selected{{/selected}}>{{name}}</option>{{/clocks}}
+        </select>
+    </label>
+    <div class="table-responsive">
+        <table class="table table-sm table-bordered w-auto mb-0">
+            <thead>
+                <tr>
+                    <th rowspan="2" scope="col">{{#str}} builder_step, qtype_logiclab {{/str}}</th>
+                    {{#hasinputs}}<th colspan="{{inputcount}}" scope="colgroup">{{#str}} builder_set_inputs, qtype_logiclab {{/str}}</th>{{/hasinputs}}
+                    {{#hasclock}}<th rowspan="2" scope="col">{{#str}} builder_clock, qtype_logiclab {{/str}}</th>{{/hasclock}}
+                    <th colspan="{{outputcount}}" scope="colgroup">{{#str}} builder_expected_outputs, qtype_logiclab {{/str}}</th>
+                    <th rowspan="2" scope="col"><span class="sr-only visually-hidden">{{#str}} builder_remove, qtype_logiclab {{/str}}</span></th>
+                </tr>
+                <tr>
+                    {{#inputs}}<th scope="col">{{name}}</th>{{/inputs}}
+                    {{#outputs}}<th scope="col">{{name}}</th>{{/outputs}}
+                </tr>
+            </thead>
+            <tbody>
+                {{#steps}}
+                <tr>
+                    <th scope="row">{{number}}</th>
+                    {{#inputs}}<td><select class="custom-select custom-select-sm form-select form-select-sm w-auto" data-field="set" data-index="{{index}}" data-node="{{id}}" aria-label="{{#str}} builder_step, qtype_logiclab {{/str}} {{number}}: {{name}}">{{#options}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{text}}</option>{{/options}}</select></td>{{/inputs}}
+                    {{#hasclock}}<td><select class="custom-select custom-select-sm form-select form-select-sm w-auto" data-field="clock" data-index="{{index}}" aria-label="{{#str}} builder_step, qtype_logiclab {{/str}} {{number}}: {{#str}} builder_clock, qtype_logiclab {{/str}}">{{#clock}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{text}}</option>{{/clock}}</select></td>{{/hasclock}}
+                    {{#outputs}}<td><select class="custom-select custom-select-sm form-select form-select-sm w-auto" data-field="expect" data-index="{{index}}" data-node="{{id}}" aria-label="{{#str}} builder_step, qtype_logiclab {{/str}} {{number}}: {{name}}">{{#options}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{text}}</option>{{/options}}</select></td>{{/outputs}}
+                    <td><button type="button" class="btn btn-outline-danger btn-sm" data-action="form-remove-row" data-index="{{index}}" aria-label="{{#str}} builder_remove, qtype_logiclab {{/str}}: {{#str}} builder_step, qtype_logiclab {{/str}} {{number}}">&times;</button></td>
+                </tr>
+                {{/steps}}
+            </tbody>
+        </table>
+    </div>
+    <div class="mt-2">
+        <button type="button" class="btn btn-secondary btn-sm" data-action="form-add-row">{{#str}} builder_add_step, qtype_logiclab {{/str}}</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-action="form-fill">{{#str}} builder_fill, qtype_logiclab {{/str}}</button>
+        <button type="button" class="btn btn-primary btn-sm" data-action="form-save">{{#editing}}{{#str}} builder_save_check, qtype_logiclab {{/str}}{{/editing}}{{^editing}}{{#str}} builder_add_check, qtype_logiclab {{/str}}{{/editing}}</button>
+        <button type="button" class="btn btn-link btn-sm" data-action="form-cancel">{{#str}} cancel, core {{/str}}</button>
+    </div>
+</div>

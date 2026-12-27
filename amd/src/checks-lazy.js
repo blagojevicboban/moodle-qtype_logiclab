@@ -110,26 +110,25 @@ function expressionScore(circuit, check) {
 }
 
 /**
- * Score of a sequential_vectors check: clocked steps, each with its expected outputs.
+ * Run the steps of a sequential_vectors check.
  *
  * @param {object} circuit valid circuit
- * @param {object} check check definition
- * @returns {number} 0 to 1
+ * @param {string|null} clock id of the clock node
+ * @param {object[]} steps steps with set and clock
+ * @param {string[]} outputs ids of the LEDs to read
+ * @returns {object[]|null} values of the LEDs by id after every step, null when a node is missing
  */
-function sequenceScore(circuit, check) {
-    const steps = check.steps || [];
-    const clock = check.clock ?? null;
+export function runSteps(circuit, clock, steps, outputs) {
     const inputs = steps.flatMap((step) => Object.keys(step.set || {})).concat(clock === null ? [] : [clock]);
-    const watched = steps.flatMap((step) => Object.keys(step.expect || {})).concat(check.outputs || []);
-    if (!hasNodes(circuit, inputs, watched)) {
-        return 0;
+    if (!hasNodes(circuit, inputs, outputs)) {
+        return null;
     }
     const sim = new Simulator(circuit);
     const setClock = (value) => {
         sim.setInput(clock, value);
         sim.settle();
     };
-    const passed = steps.filter((step) => {
+    return steps.map((step) => {
         Object.entries(step.set || {}).forEach(([id, value]) => sim.setInput(id, Number(value)));
         sim.settle();
         if (clock !== null && ['pulse', 'rise'].includes(step.clock)) {
@@ -138,8 +137,25 @@ function sequenceScore(circuit, check) {
         if (clock !== null && ['pulse', 'fall'].includes(step.clock)) {
             setClock(0);
         }
-        return Object.entries(step.expect || {}).every(([id, want]) => sim.output(id) === want);
-    }).length;
+        return Object.fromEntries(outputs.map((id) => [id, sim.output(id)]));
+    });
+}
+
+/**
+ * Score of a sequential_vectors check: clocked steps, each with its expected outputs.
+ *
+ * @param {object} circuit valid circuit
+ * @param {object} check check definition
+ * @returns {number} 0 to 1
+ */
+function sequenceScore(circuit, check) {
+    const steps = check.steps || [];
+    const watched = steps.flatMap((step) => Object.keys(step.expect || {})).concat(check.outputs || []);
+    const got = runSteps(circuit, check.clock ?? null, steps, [...new Set(watched)]);
+    if (!got) {
+        return 0;
+    }
+    const passed = steps.filter((step, i) => Object.entries(step.expect || {}).every(([id, want]) => got[i][id] === want)).length;
     return share(passed, steps.length, Boolean(check.partial));
 }
 

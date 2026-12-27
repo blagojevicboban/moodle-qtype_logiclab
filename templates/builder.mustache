@@ -64,7 +64,7 @@
         </div>
         <div class="form-inline mb-2">
             <label class="mr-2" for="qll-weight-{{uniq}}">{{#str}} builder_weight, qtype_logiclab {{/str}}</label>
-            <input type="number" min="1" max="1000" value="1" class="form-control form-control-sm mr-3" id="qll-weight-{{uniq}}" data-field="weight">
+            <input type="number" min="0.01" max="1000" step="any" value="1" class="form-control form-control-sm mr-3" id="qll-weight-{{uniq}}" data-field="weight">
             <div class="form-check mr-3">
                 <input type="checkbox" class="form-check-input" id="qll-partial-{{uniq}}" data-field="partial">
                 <label class="form-check-label" for="qll-partial-{{uniq}}">{{#str}} builder_partial, qtype_logiclab {{/str}}</label>
@@ -72,6 +72,9 @@
         </div>
         <button type="button" class="btn btn-secondary btn-sm" data-action="add-expr">{{#str}} builder_add_expr, qtype_logiclab {{/str}}</button>
         <button type="button" class="btn btn-secondary btn-sm" data-action="add-table">{{#str}} builder_add_table, qtype_logiclab {{/str}}</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-action="open-form" data-type="sequential_vectors">{{#str}} builder_add_sequence, qtype_logiclab {{/str}}</button>
+        <button type="button" class="btn btn-secondary btn-sm" data-action="open-form" data-type="dc_measure">{{#str}} builder_add_dc, qtype_logiclab {{/str}}</button>
+        <div data-region="check-form"></div>
         <hr>
         <div class="form-inline">
             <label class="mr-2" for="qll-struct-{{uniq}}">{{#str}} builder_structural, qtype_logiclab {{/str}}</label>

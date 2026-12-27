@@ -1,5 +1,12 @@
 # Changelog
 
+## 0.5.0 - 2026-12-27 (stable)
+
+- Visual form for clocked sequence checks: a table of steps with the inputs, the clock and the expected outputs.
+- Visual form for DC measurement checks: the component, the quantity, the expected value and the tolerance.
+- Both forms take the expected values from the circuit on the board, and saved checks of these types can be edited.
+- A check may have a weight below 1.
+
 ## 0.4.0 - 2026-12-27 (stable)
 
 - Fixed: questions with a DC starting circuit, and saved DC answers, open in the attempt and in the editing form instead of an empty board.
