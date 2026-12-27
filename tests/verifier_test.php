@@ -16,6 +16,7 @@
 
 namespace qtype_logiclab;
 
+use qtype_logiclab\local\circuit;
 use qtype_logiclab\local\verifier;
 
 /**
@@ -263,7 +264,7 @@ final class verifier_test extends \basic_testcase {
      * Too large an answer is refused before it is parsed.
      */
     public function test_size_limit(): void {
-        $report = verifier::grade($this->half_adder(), $this->checks(), str_repeat(' ', 70000));
+        $report = verifier::grade($this->half_adder(), $this->checks(), str_repeat(' ', circuit::MAX_BYTES + 1));
         $this->assertSame('error_answer_size', $report['error']['key']);
     }
 

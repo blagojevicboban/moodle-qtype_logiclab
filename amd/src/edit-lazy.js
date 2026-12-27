@@ -27,12 +27,12 @@ import {get_strings as getStrings} from 'core/str';
 import {Workspace} from 'filter_logiclab/ui/workspace-lazy';
 import {load} from 'filter_logiclab/ui/langload';
 import {t as filterString} from 'filter_logiclab/ui/strings-lazy';
-import {validate, analyse} from 'filter_logiclab/engine/circuit-lazy';
-import {isDcCircuit, validateDc, solveDc, DC_TYPES} from 'filter_logiclab/engine/dc-lazy';
+import {validate} from 'filter_logiclab/engine/circuit-lazy';
+import {isDcCircuit, validateDc, DC_TYPES} from 'filter_logiclab/engine/dc-lazy';
 import {autoLayout} from 'filter_logiclab/ui/layout-lazy';
 import {expressionTable} from 'filter_logiclab/engine/expression-lazy';
 import {buildTable} from 'filter_logiclab/engine/analyzer-lazy';
-import {Simulator} from 'filter_logiclab/engine/simulator-lazy';
+import {evaluateChecks} from 'qtype_logiclab/checks-lazy';
 
 const STRUCTURAL = [
     {value: 'max_gates', number: true},
@@ -80,114 +80,6 @@ export function parseOr(text, fallback) {
     } catch (e) {
         return fallback;
     }
-}
-
-/**
- * Evaluate a structural check (max_gates, max_depth, allowed_gates, forbidden_gates, no_floating_inputs).
- *
- * @param {object} circuit current circuit
- * @param {object} check check definition
- * @param {boolean} dcMode whether circuit is DC mode
- * @returns {boolean|null} pass/fail or null if not a structural check
- */
-function evalStructuralCheck(circuit, check, dcMode) {
-    if (check.type === 'max_gates') {
-        const gates = dcMode ? circuit.nodes.length : analyse(circuit).gates;
-        return gates <= Number(check.max);
-    }
-    if (check.type === 'max_depth') {
-        const info = dcMode ? null : analyse(circuit);
-        return Boolean(info && info.depth !== null && info.depth <= Number(check.max));
-    }
-    if (check.type === 'allowed_gates') {
-        const allowed = new Set(check.types || []);
-        return circuit.nodes.every((n) => allowed.has(n.type));
-    }
-    if (check.type === 'forbidden_gates') {
-        const forbidden = new Set(check.types || []);
-        return circuit.nodes.every((n) => !forbidden.has(n.type));
-    }
-    if (check.type === 'no_floating_inputs') {
-        return dcMode || analyse(circuit).floating.length === 0;
-    }
-    return null;
-}
-
-/**
- * Evaluate a functional check (truth_table, boolean_expr, dc_measure).
- *
- * @param {object} circuit current circuit
- * @param {object} check check definition
- * @param {boolean} dcMode whether circuit is DC mode
- * @returns {boolean}
- */
-function evalFunctionalCheck(circuit, check, dcMode) {
-    if (check.type === 'truth_table') {
-        const sim = new Simulator(circuit);
-        const rows = check.expected || [];
-        return rows.length > 0 && rows.every((row) => {
-            sim.reset();
-            Object.entries(row.in || {}).forEach(([id, val]) => sim.setInput(id, val));
-            sim.settle();
-            return Object.entries(row.out || {}).every(([id, val]) => sim.output(id) === val);
-        });
-    }
-    if (check.type === 'boolean_expr') {
-        const inputs = check.inputs || {};
-        const outputs = check.outputs || {};
-        const table = expressionTable(check.expr || '', Object.keys(inputs));
-        if (table.error || !table.rows) {
-            return false;
-        }
-        const sim = new Simulator(circuit);
-        return table.rows.every((row) => {
-            sim.reset();
-            Object.entries(inputs).forEach(([name, id]) => sim.setInput(id, row.in[name]));
-            sim.settle();
-            return Object.entries(outputs).every(([name, id]) => sim.output(id) === row.out[name]);
-        });
-    }
-    if (check.type === 'dc_measure' && dcMode) {
-        const sol = solveDc(circuit);
-        const measures = check.measures || [];
-        return Boolean(sol && !sol.error && measures.length > 0 && measures.every((m) => {
-            const actual = m.kind === 'current' ? sol.branchCurrents[m.node] : sol.voltages[m.node];
-            return typeof actual === 'number' && Math.abs(actual - Number(m.expected)) <= Number(m.tolerance ?? 0.05);
-        }));
-    }
-    return false;
-}
-
-/**
- * Evaluate one check against the given circuit locally for quick teacher feedback.
- *
- * @param {object} circuit current circuit
- * @param {object} check check definition
- * @returns {{passed: boolean, label: string, weight: number}}
- */
-function evalOneCheck(circuit, check) {
-    const weight = Number(check.weight) || 1;
-    const label = check.label || check.type || '';
-    const dcMode = isDcCircuit(circuit);
-    const structural = evalStructuralCheck(circuit, check, dcMode);
-    const passed = structural !== null ? structural : evalFunctionalCheck(circuit, check, dcMode);
-    return {passed, label, weight};
-}
-
-/**
- * Evaluate all checks against a circuit and return summary + per-check results.
- *
- * @param {object} circuit current circuit
- * @param {object[]} checks list of check definitions
- * @returns {{passed: number, total: number, percent: number, results: object[]}}
- */
-export function evaluateChecks(circuit, checks) {
-    const results = checks.map((c) => evalOneCheck(circuit, c));
-    const totalWeight = results.reduce((sum, r) => sum + r.weight, 0);
-    const earned = results.reduce((sum, r) => sum + (r.passed ? r.weight : 0), 0);
-    const passed = results.filter((r) => r.passed).length;
-    const percent = totalWeight > 0 ? Math.round((earned / totalWeight) * 100) : 0;
-    return {passed, total: results.length, percent, results};
 }
 
 /**
@@ -277,7 +169,8 @@ export async function init() {
             badge.className = res.passed ? 'badge badge-success mr-1' : 'badge badge-danger mr-1';
             badge.textContent = res.passed ? texts.builder_test_pass : texts.builder_test_fail;
             li.appendChild(badge);
-            li.appendChild(document.createTextNode(res.label));
+            const name = texts['check_' + res.type] || res.type;
+            li.appendChild(document.createTextNode(res.label ? name + ': ' + res.label : name));
             list.appendChild(li);
         });
         box.appendChild(list);
@@ -390,7 +283,11 @@ export async function init() {
             workspace.setAllowedTypes(list);
             syncPickerFromInput();
         } else if (e.target.matches('[data-action="pick-allowed"]')) {
-            const list = Array.from(host.querySelectorAll('[data-action="pick-allowed"]:checked')).map((cb) => cb.value);
+            // Types that have no checkbox, for example SUBCIRCUIT, stay as the teacher typed them.
+            const typed = allowedInput.value.split(',').map((s) => s.trim().toUpperCase())
+                .filter((type) => type && !PICKER_TYPES.includes(type));
+            const list = Array.from(host.querySelectorAll('[data-action="pick-allowed"]:checked')).map((cb) => cb.value)
+                .concat(typed);
             allowedInput.value = list.join(', ');
             workspace.setAllowedTypes(list);
         }

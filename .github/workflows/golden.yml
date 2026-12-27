@@ -21,3 +21,19 @@ jobs:
         run: php tests/dc_golden_cli.php tests/fixtures/golden-dc
       - name: Run the verifier tests without Moodle
         run: php tests/verifier_cli.php
+
+  js-tests:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: blagojevicboban/moodle-filter_logiclab
+          path: filter
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run the tests of the checks in the browser
+        run: node --import ./tests/register.mjs --test tests/*.test.mjs
+        env:
+          FILTER_LOGICLAB_DIR: filter

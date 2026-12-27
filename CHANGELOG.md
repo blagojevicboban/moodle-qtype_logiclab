@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.4.0 - 2026-12-27 (stable)
+
+- Fixed: questions with a DC starting circuit, and saved DC answers, open in the attempt and in the editing form instead of an empty board.
+- Test checks button in the question builder: runs all checks on the circuit on the board, with the rules of the server verifier.
+- Component picker for the allowed components.
+- The circuit may have up to 256 KB of JSON (was 64 KB).
+- The question builder is loaded only on the editing form, no longer on every page of the site.
+- Requires filter_logiclab 0.5.0.
+
 ## 0.3.6 - 2026-12-24 (stable)
 - Fixed: images in hints and in the feedback are shown to the student.
 
