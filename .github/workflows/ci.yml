@@ -3,10 +3,7 @@ name: Moodle Plugin CI
 on: [push, pull_request]
 
 jobs:
-  # Needs filter_logiclab, which is private until the first release: set the repository variable
-  # LOGICLAB_MOODLE_CI to true when the filter repository is public.
   test:
-    if: ${{ vars.LOGICLAB_MOODLE_CI == 'true' }}
     runs-on: ubuntu-24.04
 
     services:

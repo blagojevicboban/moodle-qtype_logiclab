@@ -45,8 +45,8 @@ class circuit {
     public const MAX_NODES = 500;
     /** @var int Maximum number of wires. */
     public const MAX_WIRES = 1000;
-    /** @var int Maximum size of the circuit JSON in bytes. */
-    public const MAX_BYTES = 65536;
+    /** @var int Maximum size of the circuit JSON in bytes (256 KB). */
+    public const MAX_BYTES = 262144;
     /** @var int Maximum number of test vectors. */
     public const MAX_VECTORS = 256;
     /** @var int Maximum number of steps of a run. */

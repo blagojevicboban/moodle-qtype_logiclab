@@ -22,27 +22,27 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-import {Workspace} from 'filter_logiclab/ui/workspace';
 import {load} from 'filter_logiclab/ui/langload';
-import {validate} from 'filter_logiclab/engine/circuit';
-import {autoLayout} from 'filter_logiclab/ui/layout';
 
 /**
- * Parse a circuit JSON string; null when empty or invalid.
+ * Parse a circuit JSON string (digital or DC); null when empty or invalid.
  *
  * @param {string} text JSON text
+ * @param {object} helpers validate, isDcCircuit, validateDc, autoLayout
  * @returns {object|null}
  */
-function parseCircuit(text) {
+export function parseCircuit(text, helpers) {
     if (!text) {
         return null;
     }
     try {
         const circuit = JSON.parse(text);
-        if (validate(circuit) !== null) {
+        const error = helpers.isDcCircuit(circuit) ? helpers.validateDc(circuit) : helpers.validate(circuit);
+        if (error !== null) {
             return null;
         }
-        return circuit.nodes.every((n) => Number.isInteger(n.x) && Number.isInteger(n.y)) ? circuit : autoLayout(circuit);
+        return circuit.nodes.every((n) => Number.isInteger(n.x) && Number.isInteger(n.y))
+            ? circuit : helpers.autoLayout(circuit);
     } catch (e) {
         return null;
     }
@@ -59,8 +59,15 @@ export async function init(config) {
     if (!container || !input) {
         return;
     }
-    await load();
-    const circuit = parseCircuit(input.value) || parseCircuit(config.startCircuit) ||
+    const [, {Workspace}, {validate}, {isDcCircuit, validateDc}, {autoLayout}] = await Promise.all([
+        load(),
+        import('filter_logiclab/ui/workspace-lazy'),
+        import('filter_logiclab/engine/circuit-lazy'),
+        import('filter_logiclab/engine/dc-lazy'),
+        import('filter_logiclab/ui/layout-lazy'),
+    ]);
+    const helpers = {validate, isDcCircuit, validateDc, autoLayout};
+    const circuit = parseCircuit(input.value, helpers) || parseCircuit(config.startCircuit, helpers) ||
         {schema: 'logiclab-v1', nodes: [], wires: []};
     // The starting circuit decides what is locked and which components are allowed; keep them in an answer that
     // was saved earlier, the server restores them anyway.

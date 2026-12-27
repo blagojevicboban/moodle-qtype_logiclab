@@ -26,6 +26,11 @@
         "structural": [
             {"value": "max_gates", "label": "Maximum number of gates", "number": true},
             {"value": "allowed_gates", "label": "Only allowed gates", "number": false}
+        ],
+        "pickerTypes": [
+            {"type": "INPUT", "label": "Input switch"},
+            {"type": "OUTPUT", "label": "LED output"},
+            {"type": "NAND", "label": "NAND gate"}
         ]
     }
 }}
@@ -35,10 +40,22 @@
     <div class="form-group mt-2">
         <label for="qll-allowed-{{uniq}}">{{#str}} builder_allowed, qtype_logiclab {{/str}}</label>
         <input type="text" class="form-control" id="qll-allowed-{{uniq}}" data-field="allowed" placeholder="INPUT, OUTPUT, NAND">
+        <div class="d-flex flex-wrap mt-2" data-region="allowed-picker">
+            {{#pickerTypes}}
+            <div class="form-check form-check-inline mr-2 mb-1">
+                <input type="checkbox" class="form-check-input" id="qll-pick-{{uniq}}-{{type}}" data-action="pick-allowed" value="{{type}}">
+                <label class="form-check-label small" for="qll-pick-{{uniq}}-{{type}}">{{label}}</label>
+            </div>
+            {{/pickerTypes}}
+        </div>
     </div>
     <fieldset class="border rounded p-2 mt-3">
         <legend class="h6 w-auto px-1">{{#str}} builder_list, qtype_logiclab {{/str}}</legend>
         <div data-region="checklist"></div>
+        <div class="mb-2">
+            <button type="button" class="btn btn-outline-primary btn-sm" data-action="test-checks">{{#str}} builder_test_checks, qtype_logiclab {{/str}}</button>
+        </div>
+        <div class="alert alert-secondary d-none" role="status" data-region="test-results"></div>
         <div class="alert alert-danger d-none" role="alert" data-region="builder-error"></div>
         <div class="form-group">
             <label for="qll-expr-{{uniq}}">{{#str}} builder_expr, qtype_logiclab {{/str}}</label>
