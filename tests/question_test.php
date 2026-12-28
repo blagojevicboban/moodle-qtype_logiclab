@@ -75,10 +75,10 @@ final class question_test extends \advanced_testcase {
         [$fraction, $state] = $question->grade_response(['answer' => json_encode($this->circuit('AND'))]);
         $this->assertEquals(1.0, $fraction);
         $this->assertSame(\question_state::$gradedright, $state);
-        [$fraction, $state] = $question->grade_response(['answer' => json_encode($this->circuit('OR'))]);
+        [$fraction, $state] = $question->grade_response(['answer' => json_encode($this->circuit('NOR'))]);
         $this->assertEqualsWithDelta(1 / 3, $fraction, 1e-9);
         $this->assertSame(\question_state::$gradedpartial, $state);
-        $forged = $this->circuit('OR');
+        $forged = $this->circuit('NOR');
         $forged['grade'] = ['fraction' => 1];
         [$fraction] = $question->grade_response(['answer' => json_encode($forged)]);
         $this->assertEqualsWithDelta(1 / 3, $fraction, 1e-9);
@@ -96,6 +96,36 @@ final class question_test extends \advanced_testcase {
         $this->assertSame('', $question->get_validation_error(['answer' => json_encode($this->circuit('AND'))]));
         $this->assertTrue($question->is_same_response(['answer' => 'a'], ['answer' => 'a']));
         $this->assertFalse($question->is_same_response(['answer' => 'a'], ['answer' => 'b']));
+    }
+
+    /**
+     * The untouched starting circuit is no answer, also after a move or a click on a switch, unless it is already correct.
+     */
+    public function test_untouched_start_is_not_an_answer(): void {
+        $question = $this->make_question();
+        $start = $this->circuit('OR');
+        $start['nodes'][0] += ['x' => 40, 'y' => 80, 'props' => ['value' => 1]];
+        $start['wires'] = array_reverse($start['wires']);
+        $this->assertFalse($question->is_complete_response(['answer' => json_encode($start)]));
+        $this->assertSame([0.0, \question_state::$gradedwrong], $question->grade_response(['answer' => json_encode($start)]));
+        $start['nodes'][] = ['id' => 'n', 'type' => 'NOT'];
+        $this->assertTrue($question->is_complete_response(['answer' => json_encode($start)]));
+        $question->startcircuit = json_encode($this->circuit('AND'));
+        $this->assertTrue($question->is_complete_response(['answer' => $question->startcircuit]));
+    }
+
+    /**
+     * An invalid circuit is explained in words, not with an internal code.
+     */
+    public function test_error_text(): void {
+        $question = $this->make_question();
+        $answer = $this->circuit('AND');
+        $answer['nodes'][2]['type'] = 'MAGIC';
+        $this->assertStringContainsString('unknown type', $question->summarise_response(['answer' => json_encode($answer)]));
+        $names = local\verifier::node_names(['nodes' => [
+            ['id' => 'cout', 'label' => 'C'], ['id' => 'p', 'label' => 'X'], ['id' => 'q', 'label' => 'X'], ['id' => 'g'],
+        ]]);
+        $this->assertSame(['cout' => 'C'], $names);
     }
 
     /**

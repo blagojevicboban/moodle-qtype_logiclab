@@ -71,14 +71,18 @@ export async function init(config) {
         {schema: 'logiclab-v1', nodes: [], wires: []};
     // The starting circuit decides what is locked and which components are allowed; keep them in an answer that
     // was saved earlier, the server restores them anyway.
+    // A question the student has not touched stays unanswered: the first drawing reports the circuit too.
+    let first = input.value ? '' : null;
     const workspace = new Workspace(container, {
         circuit,
         editable: !config.readOnly,
         analyzer: config.analyzer,
         showPresets: false,
         onChange: (current) => {
-            if (!config.readOnly) {
-                input.value = JSON.stringify(current);
+            const text = JSON.stringify(current);
+            first = first ?? text;
+            if (!config.readOnly && (input.value || text !== first)) {
+                input.value = text;
             }
         },
     });

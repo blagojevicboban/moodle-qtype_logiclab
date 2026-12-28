@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.5.1 - 2026-12-28 (stable)
+
+- Fixed: a question the student has not touched is "Not answered" and earns nothing. The starting circuit used to be saved as an answer.
+- Fixed: a board without gates earns no points for limits such as the number of gates or the allowed gates, when it does nothing of what the question asks for. An LED that should be lit but is off no longer counts as safe.
+- The result table shows the labels of the components instead of their ids, and an invalid circuit is explained in words.
+- Regrading old attempts can lower the marks of answers that were only the starting circuit.
+- Requires filter_logiclab 0.5.1.
+
 ## 0.5.0 - 2026-12-27 (stable)
 
 - Visual form for clocked sequence checks: a table of steps with the inputs, the clock and the expected outputs.

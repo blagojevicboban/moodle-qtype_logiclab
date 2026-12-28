@@ -112,3 +112,16 @@ test('an attempt opens digital and DC circuits', () => {
     assert.equal(parseCircuit(JSON.stringify(halfAdder()), helpers).nodes.length, 6);
     assert.equal(parseCircuit('{bad', helpers), null);
 });
+
+test('limits earn no points on a board without gates, and a dark LED is not safe', () => {
+    const empty = {schema: 'logiclab-v1', nodes: halfAdder().nodes.filter((n) => ['INPUT', 'OUTPUT'].includes(n.type)), wires: []};
+    const limits = [{type: 'max_gates', max: 2}, {type: 'allowed_gates', types: ['XOR']}];
+    assert.equal(evaluateChecks(empty, [table, ...limits]).percent, 0);
+    assert.equal(evaluateChecks(empty, limits).percent, 100);
+    const dc = {schema: 'logiclab-v1', meta: {mode: 'dc'}, nodes: [{id: 'v1', type: 'DC_SOURCE', props: {voltage: 5}},
+        {id: 'd1', type: 'DC_LED'}, {id: 'g', type: 'DC_GROUND'}], wires: wires(['v1:n', 'g:gnd'])};
+    const safe = {node: 'd1', metric: 'led_safe', expected: true};
+    const lit = {node: 'd1', metric: 'led_lit', expected: true};
+    assert.equal(score(dc, {type: 'dc_measure', partial: true, expectations: [lit, safe]}), 0);
+    assert.equal(score(dc, {type: 'dc_measure', partial: true, expectations: [safe]}), 1);
+});

@@ -22,6 +22,8 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+use qtype_logiclab\local\verifier;
+
 /**
  * Renders the circuit workspace in a quiz attempt, and the server-side result table in the review.
  *
@@ -58,7 +60,10 @@ class qtype_logiclab_renderer extends qtype_with_combined_feedback_renderer {
             'analyzer' => !empty($question->showanalyzer),
         ]]);
         if ($options->feedback && $current !== '' && $question->is_complete_response(['answer' => $current])) {
-            $output .= $this->render_results($question->verify($current));
+            $output .= $this->render_results(
+                $question->verify($current),
+                verifier::node_names($question->get_template()) + verifier::node_names(json_decode($current, true))
+            );
         }
         return $output;
     }
@@ -67,12 +72,13 @@ class qtype_logiclab_renderer extends qtype_with_combined_feedback_renderer {
      * The result table of the checks, built from the server-side report.
      *
      * @param array $report verifier report
+     * @param string[] $names names of the components by id
      * @return string
      */
-    protected function render_results(array $report): string {
+    protected function render_results(array $report, array $names = []): string {
         if ($report['error'] !== null) {
             return html_writer::div(
-                get_string($report['error']['key'], 'qtype_logiclab', $report['error']['a']),
+                verifier::error_text($report['error'], $names),
                 'alert alert-danger mt-2'
             );
         }
@@ -82,9 +88,9 @@ class qtype_logiclab_renderer extends qtype_with_combined_feedback_renderer {
             foreach ($result['rows'] ?? [] as $row) {
                 $rows[] = [
                     'passed' => $row['passed'],
-                    'inputs' => $this->format_values($row['in']),
-                    'expected' => $this->format_values($row['expected']),
-                    'got' => $this->format_values($row['got']),
+                    'inputs' => $this->format_values($row['in'], $names),
+                    'expected' => $this->format_values($row['expected'], $names),
+                    'got' => $this->format_values($row['got'], $names),
                     'clock' => isset($row['clock']) ? get_string('clock_' . $row['clock'], 'qtype_logiclab') : '',
                 ];
             }
@@ -107,12 +113,13 @@ class qtype_logiclab_renderer extends qtype_with_combined_feedback_renderer {
      * "A=1, B=0" style text of a map from node id to value.
      *
      * @param array $values values by node id
+     * @param string[] $names names of the components by id
      * @return string
      */
-    protected function format_values(array $values): string {
+    protected function format_values(array $values, array $names): string {
         $parts = [];
         foreach ($values as $id => $value) {
-            $parts[] = $id . '=' . $value;
+            $parts[] = ($names[$id] ?? $id) . '=' . $value;
         }
         return implode(', ', $parts);
     }

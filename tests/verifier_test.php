@@ -106,6 +106,39 @@ final class verifier_test extends \basic_testcase {
     }
 
     /**
+     * A board without gates keeps every limit, but earns nothing for that.
+     */
+    public function test_empty_board_earns_nothing(): void {
+        $empty = $this->half_adder();
+        $empty['nodes'] = array_values(array_filter($empty['nodes'], fn($n) => !empty($n['locked'])));
+        $empty['wires'] = [];
+        $checks = $this->checks();
+        $checks[] = ['type' => 'allowed_gates', 'types' => ['XOR', 'AND']];
+        $checks[] = ['type' => 'max_depth', 'max' => 3];
+        $report = verifier::grade($empty, $checks, json_encode($empty));
+        $this->assertSame(0.0, $report['fraction']);
+        $this->assertSame('detail_no_gates', $report['results'][1]['detail']['key']);
+        // Only limits in the question: they count as before.
+        $this->assertSame(1.0, verifier::grade($empty, array_slice($checks, 1), json_encode($empty))['fraction']);
+    }
+
+    /**
+     * An LED that should be lit but is off is not safe either.
+     */
+    public function test_dark_led_is_not_safe(): void {
+        $dc = ['schema' => 'logiclab-v1', 'meta' => ['mode' => 'dc'], 'nodes' => [
+            ['id' => 'v1', 'type' => 'DC_SOURCE', 'props' => ['voltage' => 5]], ['id' => 'd1', 'type' => 'DC_LED'],
+            ['id' => 'g', 'type' => 'DC_GROUND'],
+        ], 'wires' => [['id' => 'w1', 'from' => 'v1:n', 'to' => 'g:gnd']]];
+        $safe = ['node' => 'd1', 'metric' => 'led_safe', 'expected' => true];
+        $lit = ['node' => 'd1', 'metric' => 'led_lit', 'expected' => true];
+        $check = fn($exps) => [['type' => 'dc_measure', 'partial' => true, 'expectations' => $exps]];
+        $grade = fn($exps) => verifier::grade($dc, $check($exps), json_encode($dc))['fraction'];
+        $this->assertSame(0.0, $grade([$lit, $safe]));
+        $this->assertSame(1.0, $grade([$safe]));
+    }
+
+    /**
      * Partial credit by rows inside one check.
      */
     public function test_partial_rows(): void {

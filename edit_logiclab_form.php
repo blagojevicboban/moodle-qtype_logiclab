@@ -95,7 +95,7 @@ class qtype_logiclab_edit_form extends question_edit_form {
         if (strlen($fromform['startcircuit'] ?? '') > circuit::MAX_BYTES) {
             $errors['startcircuit'] = get_string('error_answer_size', 'qtype_logiclab');
         } else if ($code !== null) {
-            $errors['startcircuit'] = get_string('error_circuit', 'qtype_logiclab', $code);
+            $errors['startcircuit'] = verifier::error_text(['key' => 'error_circuit', 'a' => $code]);
         }
         $checks = json_decode($fromform['checks'] ?? '', true);
         $error = verifier::validate_checks($checks, is_array($start) ? $start : null);

@@ -99,7 +99,8 @@ class qtype_logiclab_question extends question_graded_automatically {
     }
 
     /**
-     * Is the response a circuit?
+     * Is the response a circuit the student has worked on? The untouched starting circuit is not an answer, unless it
+     * already passes all checks.
      *
      * @param array $response
      * @return bool
@@ -110,7 +111,10 @@ class qtype_logiclab_question extends question_graded_automatically {
             return false;
         }
         $decoded = json_decode($answer, true);
-        return is_array($decoded) && ($decoded['schema'] ?? '') === 'logiclab-v1';
+        if (!is_array($decoded) || ($decoded['schema'] ?? '') !== 'logiclab-v1') {
+            return false;
+        }
+        return !verifier::is_unchanged($this->get_template(), $decoded) || $this->verify($answer)['fraction'] >= 1;
     }
 
     /**
@@ -160,7 +164,7 @@ class qtype_logiclab_question extends question_graded_automatically {
         }
         $report = $this->verify($response['answer']);
         if ($report['error'] !== null) {
-            return get_string($report['error']['key'], 'qtype_logiclab', $report['error']['a']);
+            return verifier::error_text($report['error'], verifier::node_names($this->get_template()));
         }
         $passed = count(array_filter($report['results'], fn($r) => $r['passed']));
         return get_string('summary', 'qtype_logiclab', [

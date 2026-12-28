@@ -177,9 +177,10 @@ function typesOk(used, check) {
  * @param {object} solved result of solveDc()
  * @param {object} exp expectation with node, metric and expected
  * @param {number} tolerance used when the expectation has none
+ * @param {string[]} wantLit ids of the LEDs that should be lit; one that is off is not safe either
  * @returns {boolean}
  */
-function measureOk(solved, exp, tolerance) {
+function measureOk(solved, exp, tolerance, wantLit) {
     const near = (values) => exp.node in values &&
         Math.abs(values[exp.node] - Number(exp.expected)) <= Number(exp.tolerance ?? tolerance);
     const led = solved.leds[exp.node];
@@ -187,7 +188,8 @@ function measureOk(solved, exp, tolerance) {
         case 'voltage': return near(solved.voltages);
         case 'current': return near(solved.currents);
         case 'led_lit': return Boolean(led) && led.lit === Boolean(exp.expected);
-        case 'led_safe': return Boolean(led) && !led.overcurrent === Boolean(exp.expected);
+        case 'led_safe': return Boolean(led) && !led.overcurrent === Boolean(exp.expected) &&
+            (led.lit || !wantLit.includes(exp.node));
         default: return false;
     }
 }
@@ -212,7 +214,8 @@ function dcScore(circuit, check) {
         return 0;
     }
     const expectations = check.expectations || [];
-    const passed = expectations.filter((exp) => measureOk(solved, exp, check.tolerance ?? 0.01)).length;
+    const wantLit = expectations.filter((exp) => exp.metric === 'led_lit' && exp.expected).map((exp) => exp.node);
+    const passed = expectations.filter((exp) => measureOk(solved, exp, check.tolerance ?? 0.01, wantLit)).length;
     return share(passed, expectations.length, Boolean(check.partial));
 }
 
@@ -243,6 +246,23 @@ function digitalScore(circuit, check) {
     }
 }
 
+/** Checks of what a digital circuit does; the others only limit how it is built. */
+const BEHAVIOUR = ['truth_table', 'boolean_expr', 'sequential_vectors'];
+
+/**
+ * Does a digital circuit without gates only keep the limits, and nothing of what the question asks for? Then the limits
+ * earn no points, the same as in the verifier.
+ *
+ * @param {object} circuit valid digital circuit
+ * @param {object[]} checks list of check definitions
+ * @param {number[]} scores scores of the checks
+ * @returns {boolean}
+ */
+function onlyLimits(circuit, checks, scores) {
+    const behaviour = scores.filter((score, i) => BEHAVIOUR.includes(checks[i].type));
+    return behaviour.length > 0 && Math.max(...behaviour) === 0 && analyse(circuit).gates === 0;
+}
+
 /**
  * Run all checks on a circuit.
  *
@@ -254,8 +274,12 @@ export function evaluateChecks(circuit, checks) {
     const dc = isDcCircuit(circuit);
     const valid = (dc ? validateDc(circuit) : validate(circuit)) === null;
     const scoreOf = dc ? dcScore : digitalScore;
-    const results = checks.map((check) => {
-        const score = valid ? scoreOf(circuit, check) : 0;
+    let scores = checks.map((check) => (valid ? scoreOf(circuit, check) : 0));
+    if (valid && !dc && onlyLimits(circuit, checks, scores)) {
+        scores = scores.map(() => 0);
+    }
+    const results = checks.map((check, i) => {
+        const score = scores[i];
         return {type: check.type, label: check.label || '', weight: Number(check.weight ?? 1), score, passed: score >= 1};
     });
     const total = results.reduce((sum, r) => sum + r.weight, 0);

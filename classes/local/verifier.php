@@ -42,6 +42,9 @@ class verifier {
         'max_depth', 'no_floating_inputs', 'dc_measure',
     ];
 
+    /** @var string[] Checks of what a digital circuit does; the others only limit how it is built. */
+    private const BEHAVIOUR_TYPES = ['truth_table', 'boolean_expr', 'sequential_vectors'];
+
     /** @var int Largest number of input variables of a truth table. */
     private const MAX_TABLE_INPUTS = 8;
 
@@ -215,12 +218,16 @@ class verifier {
             return self::grade_dc($checks, $circuit);
         }
         $analysis = circuit::analyse($circuit);
+        $scored = array_map(static fn($check) => self::run_check($check, $circuit, $analysis), $checks);
+        if ($analysis['gates'] === 0) {
+            $scored = self::without_free_points($checks, $scored);
+        }
         $results = [];
         $earned = 0.0;
         $total = 0.0;
         foreach ($checks as $i => $check) {
             $weight = (float) ($check['weight'] ?? 1);
-            $result = self::run_check($check, $circuit, $analysis);
+            $result = $scored[$i];
             $result += [
                 'id' => $check['id'] ?? 'C' . ($i + 1),
                 'type' => $check['type'],
@@ -238,6 +245,98 @@ class verifier {
             'results' => $results,
             'gates' => $analysis['gates'],
         ];
+    }
+
+    /**
+     * A circuit without gates keeps every limit (number of gates, depth, allowed types). When it also does nothing of what
+     * the question asks for, those limits earn no points.
+     *
+     * @param array $checks question checks
+     * @param array $scored results of the checks, in the same order
+     * @return array results
+     */
+    private static function without_free_points(array $checks, array $scored): array {
+        $isbehaviour = static fn($check) => in_array($check['type'], self::BEHAVIOUR_TYPES, true);
+        $behaviour = array_intersect_key($scored, array_filter($checks, $isbehaviour));
+        if (!$behaviour || max(array_column($behaviour, 'score')) > 0) {
+            return $scored;
+        }
+        foreach ($checks as $i => $check) {
+            if (!$isbehaviour($check) && $scored[$i]['score'] > 0) {
+                $scored[$i] = ['score' => 0.0, 'detail' => ['key' => 'detail_no_gates', 'a' => '']];
+            }
+        }
+        return $scored;
+    }
+
+    /**
+     * Is the answer still the starting circuit? Positions, labels and the switches of a digital circuit do not count.
+     *
+     * @param array $template starting circuit of the question
+     * @param array $circuit the submitted circuit
+     * @return bool
+     */
+    public static function is_unchanged(array $template, array $circuit): bool {
+        return self::fingerprint($template) === self::fingerprint($circuit);
+    }
+
+    /**
+     * What a circuit is made of, in a form that can be compared.
+     *
+     * @param array $circuit circuit, not validated
+     * @return array
+     */
+    private static function fingerprint(array $circuit): array {
+        $nodes = [];
+        foreach (is_array($circuit['nodes'] ?? null) ? $circuit['nodes'] : [] as $i => $node) {
+            $node = is_array($node) ? $node : [];
+            $props = is_array($node['props'] ?? null) ? $node['props'] : [];
+            unset($props['value']);
+            ksort($props);
+            $nodes[] = json_encode([$node['id'] ?? $i, $node['type'] ?? '', $props]);
+        }
+        $wires = [];
+        foreach (is_array($circuit['wires'] ?? null) ? $circuit['wires'] : [] as $wire) {
+            $wires[] = json_encode([$wire['from'] ?? '', $wire['to'] ?? '']);
+        }
+        sort($nodes);
+        sort($wires);
+        return [$nodes, $wires];
+    }
+
+    /**
+     * Message for the error of a report, with the reason in words.
+     *
+     * @param array $error ['key' => language string key, 'a' => placeholder]
+     * @param string[] $names names of the components by id
+     * @return string
+     */
+    public static function error_text(array $error, array $names = []): string {
+        $a = $error['a'];
+        if ($error['key'] === 'error_circuit') {
+            $a = get_string_manager()->string_exists('circuit_' . $a, 'qtype_logiclab')
+                ? get_string('circuit_' . $a, 'qtype_logiclab') : $a;
+        } else if ($error['key'] === 'error_locked_node') {
+            $a = $names[$a] ?? $a;
+        }
+        return get_string($error['key'], 'qtype_logiclab', $a);
+    }
+
+    /**
+     * Names of the components as the student sees them: the label, or the id when there is no label or it is used twice.
+     *
+     * @param array $circuit circuit, not validated
+     * @return string[] names by id
+     */
+    public static function node_names(array $circuit): array {
+        $labels = [];
+        foreach (is_array($circuit['nodes'] ?? null) ? $circuit['nodes'] : [] as $node) {
+            if (is_array($node) && is_string($node['id'] ?? null) && is_string($node['label'] ?? null)) {
+                $labels[$node['id']] = trim($node['label']);
+            }
+        }
+        $count = array_count_values($labels);
+        return array_filter($labels, static fn($label) => $label !== '' && $count[$label] === 1);
     }
 
     /**
@@ -409,6 +508,13 @@ class verifier {
         $defaulttol = isset($check['tolerance']) && is_numeric($check['tolerance']) ? (float) $check['tolerance'] : 0.01;
         $exps = $check['expectations'] ?? [];
         $passed = 0;
+        // An LED that should be lit but is off has no overcurrent: that alone does not make it safe.
+        $wantlit = [];
+        foreach ($exps as $exp) {
+            if ($exp['metric'] === 'led_lit' && (bool) $exp['expected']) {
+                $wantlit[$exp['node']] = true;
+            }
+        }
         foreach ($exps as $exp) {
             $id = $exp['node'];
             $metric = $exp['metric'];
@@ -421,7 +527,8 @@ class verifier {
             } else if ($metric === 'led_lit' && isset($solved['leds'][$id])) {
                 $ok = $solved['leds'][$id]['lit'] === (bool) $exp['expected'];
             } else if ($metric === 'led_safe' && isset($solved['leds'][$id])) {
-                $ok = (!$solved['leds'][$id]['overcurrent']) === (bool) $exp['expected'];
+                $ok = (!$solved['leds'][$id]['overcurrent']) === (bool) $exp['expected']
+                    && (!isset($wantlit[$id]) || $solved['leds'][$id]['lit']);
             }
             $passed += $ok ? 1 : 0;
         }
