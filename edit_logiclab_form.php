@@ -65,6 +65,15 @@ class qtype_logiclab_edit_form extends question_edit_form {
         $mform->addElement('advcheckbox', 'showanalyzer', get_string('showanalyzer', 'qtype_logiclab'));
         $mform->addHelpButton('showanalyzer', 'showanalyzer', 'qtype_logiclab');
 
+        $mform->addElement(
+            'advcheckbox',
+            'aihints',
+            get_string('aihints', 'qtype_logiclab'),
+            get_string('aihints_desc', 'qtype_logiclab')
+        );
+        $mform->addHelpButton('aihints', 'aihints', 'qtype_logiclab');
+        $mform->setDefault('aihints', 0);
+
         $this->add_combined_feedback_fields(true);
         $this->add_interactive_settings(true, true);
     }

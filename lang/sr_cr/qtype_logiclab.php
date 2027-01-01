@@ -24,6 +24,9 @@
 
 defined('MOODLE_INTERNAL') || die();
 
+$string['aihints'] = 'Lab Tutor наговештаји';
+$string['aihints_desc'] = 'Дозволи ученицима да траже постепене наговештаје од Lab Tutor-а на овом питању';
+$string['aihints_help'] = 'Када је укључено и опциони додатак Lab Tutor (local_labtutor) је активан на сајту, ученици могу тражити постепене наговештаје без готовог решења.';
 $string['builder_add_check'] = 'Додај проверу';
 $string['builder_add_dc'] = 'Додај проверу DC мерења';
 $string['builder_add_expr'] = 'Додај проверу из израза';

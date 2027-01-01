@@ -47,6 +47,7 @@ class backup_qtype_logiclab_plugin extends backup_qtype_plugin {
             'partiallycorrectfeedback', 'partiallycorrectfeedbackformat',
             'incorrectfeedback', 'incorrectfeedbackformat',
             'shownumcorrect',
+            'aihints',
         ];
         $logiclab = new backup_nested_element('logiclab', ['id'], $fields);
         $pluginwrapper->add_child($logiclab);

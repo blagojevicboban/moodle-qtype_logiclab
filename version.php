@@ -25,11 +25,11 @@
 defined('MOODLE_INTERNAL') || die();
 
 $plugin->component = 'qtype_logiclab';
-$plugin->version   = 2026122800;
+$plugin->version   = 2027010101;
 $plugin->requires  = 2024100700; // Moodle 4.5.
 $plugin->supported = [405, 503];
 $plugin->maturity  = MATURITY_STABLE;
-$plugin->release   = '0.5.1';
+$plugin->release   = '0.6.0';
 $plugin->dependencies = ['filter_logiclab' => 2026122800];
 $plugin->source    = 'https://github.com/blagojevicboban/moodle-qtype_logiclab';
 $plugin->tracker   = 'https://github.com/blagojevicboban/moodle-qtype_logiclab/issues';

@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0 - 2027-01-01 (stable)
+
+- New option *Lab Tutor hints* of a question: with the plugin `local_labtutor` 0.8.0 or later installed and switched on, students can ask for hints on that question, also in a quiz. Off by default. The option is kept in Moodle XML and in backups.
+
 ## 0.5.1 - 2026-12-28 (stable)
 
 - Fixed: a question the student has not touched is "Not answered" and earns nothing. The starting circuit used to be saved as an answer.

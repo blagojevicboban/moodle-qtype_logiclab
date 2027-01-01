@@ -53,6 +53,7 @@ class qtype_logiclab extends question_type {
             'incorrectfeedback',
             'incorrectfeedbackformat',
             'shownumcorrect',
+            'aihints',
         ];
     }
 
@@ -75,6 +76,7 @@ class qtype_logiclab extends question_type {
         $options->startcircuit = $question->startcircuit ?? '';
         $options->checks = $question->checks ?? '[]';
         $options->showanalyzer = !empty($question->showanalyzer) ? 1 : 0;
+        $options->aihints = !empty($question->aihints) ? 1 : 0;
         $options = $this->save_combined_feedback_helper($options, $question, $context, true);
         $DB->update_record('qtype_logiclab_options', $options);
         $this->save_hints($question, true);
@@ -104,7 +106,7 @@ class qtype_logiclab extends question_type {
      */
     public function export_to_xml($question, qformat_xml $format, $extra = null) {
         $xml = '';
-        foreach (['startcircuit', 'checks', 'showanalyzer'] as $field) {
+        foreach (['startcircuit', 'checks', 'showanalyzer', 'aihints'] as $field) {
             $xml .= "    <{$field}>" . $format->xml_escape($question->options->$field) . "</{$field}>\n";
         }
         return $xml . $format->write_combined_feedback($question->options, $question->id, $question->contextid);
@@ -129,6 +131,7 @@ class qtype_logiclab extends question_type {
         $imported->startcircuit = $format->getpath($data, ['#', 'startcircuit', 0, '#'], '');
         $imported->checks = $format->getpath($data, ['#', 'checks', 0, '#'], '[]');
         $imported->showanalyzer = (int) $format->getpath($data, ['#', 'showanalyzer', 0, '#'], 1);
+        $imported->aihints = (int) $format->getpath($data, ['#', 'aihints', 0, '#'], 0);
         $format->import_combined_feedback($imported, $data, true);
         $format->import_hints($imported, $data, true, false, $format->get_format($imported->questiontextformat));
         return $imported;
