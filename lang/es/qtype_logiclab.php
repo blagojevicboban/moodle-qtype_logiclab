@@ -26,7 +26,7 @@ defined('MOODLE_INTERNAL') || die();
 
 $string['aihints'] = 'Pistas de Lab Tutor';
 $string['aihints_desc'] = 'Permitir que los estudiantes pidan pistas progresivas a Lab Tutor en esta pregunta';
-$string['aihints_help'] = 'Cuando está activado y el plugin opcional Lab Tutor (local_labtutor) está activo en el sitio, los estudiantes pueden pedir pistas progresivas sin ver la solución.';
+$string['aihints_help'] = 'Cuando está activado y la extensión opcional Lab Tutor (local_labtutor) está activa en el sitio, los estudiantes pueden pedir pistas progresivas sin ver la solución.';
 $string['builder_add_check'] = 'Añadir comprobación';
 $string['builder_add_dc'] = 'Añadir comprobación de medida CC';
 $string['builder_add_expr'] = 'Añadir comprobación desde expresión';
